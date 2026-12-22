@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funkcije vježbaonica</title>
+<meta name="claude:search" content="Interaktivna vježbaonica iz matematike o funkcijama na hrvatskom. Ima učionicu s objašnjenjima od nule i crvenim brojevima koji mijenjaju graf. Učenik upisuje i zaokružuje odgovore, povlači točke po grafu i odmah dobiva provjeru, uz bodove, niz, blitz, probni ispit i zvukove. Izgleda kao kockasta bilježnica.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Izgled: kockasti papir iz bilježnice, tinta, kemijska olovka i marker. Tipke se stvarno utiskuju. */
+:root{
+  --paper:#eef2f7; --grid:#d5dfeb; --card:#ffffff; --ink:#14213d; --soft:#56627c; --line:#14213d;
+  --blue:#2447e0; --red:#d92d3a; --green:#0b8a53; --mark:#ffd43b; --onblue:#ffffff;
+  --display:"Bricolage Grotesque","Avenir Next","Trebuchet MS",sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f1726; --grid:#1c2940; --card:#18233a; --ink:#e9eefb; --soft:#9aa8c7; --line:#8fa1c9;
+  --blue:#7c95ff; --red:#ff6b75; --green:#3ed598; --mark:#ffd43b; --onblue:#0f1726; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#0f1726; --grid:#1c2940; --card:#18233a; --ink:#e9eefb; --soft:#9aa8c7; --line:#8fa1c9;
+  --blue:#7c95ff; --red:#ff6b75; --green:#3ed598; --mark:#ffd43b; --onblue:#0f1726; color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 var(--body);color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance}
+.wrap{max-width:1020px;margin:0 auto;padding:0 16px 80px}
+
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--line)}
+.bar{max-width:1020px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font:800 24px var(--display);display:flex;align-items:baseline;gap:2px}
+.logo em{font-style:normal;color:var(--blue)}
+.xp{flex:1;min-width:150px}
+.xp-top{display:flex;justify-content:space-between;font:600 12px var(--mono);color:var(--soft)}
+.track{height:12px;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.track i{display:block;height:100%;width:0;background:var(--blue);transition:width .6s cubic-bezier(.2,1.4,.4,1)}
+.streak{font:600 14px var(--mono);border:2px solid var(--line);border-radius:8px;padding:2px 10px;min-width:92px;text-align:center}
+.streak.hot{background:var(--mark);color:#14213d;animation:pulse .7s infinite alternate}
+.icon{font:600 12px var(--mono);border:2px solid var(--line);border-radius:8px;padding:3px 9px}
+.icon[aria-pressed="false"]{color:var(--soft);text-decoration:line-through}
+
+.btn{display:inline-block;border:2px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:600;background:var(--card);
+  box-shadow:0 5px 0 var(--line);transform:translateY(0);transition:transform .08s,box-shadow .08s,background .15s;user-select:none}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}
+.btn:active,.btn.down{transform:translateY(5px);box-shadow:0 0 0 var(--line)}
+.btn.primary{background:var(--blue);color:var(--onblue)}
+.btn.yellow{background:var(--mark);color:#14213d}
+.btn.small{padding:5px 11px;font-size:14px;box-shadow:0 3px 0 var(--line)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+.hero{padding:34px 0 22px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(34px,5.6vw,58px);font-weight:800;letter-spacing:-.02em}
+.hero h1 mark{background:linear-gradient(transparent 58%,var(--mark) 58% 92%,transparent 92%);color:inherit}
+.hero p{color:var(--soft);margin:14px 0 22px;max-width:46ch}
+.hero canvas{width:100%;aspect-ratio:1.25;display:block}
+.sec{font-size:22px;margin:30px 0 14px}
+
+.topics{display:grid;gap:12px}
+.topic{display:grid;grid-template-columns:96px 1fr 150px;gap:18px;align-items:center;text-align:left;width:100%;padding:12px 18px}
+.topic .f{font:600 18px var(--mono);color:var(--blue)}
+.topic b{font:700 20px var(--display);display:block}
+.topic small{color:var(--soft)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.modes .btn{text-align:left}
+.modes b{font:700 19px var(--display);display:block}
+.modes small{display:block;font-weight:400;opacity:.85}
+
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,32px);margin-top:18px;box-shadow:6px 6px 0 var(--line);position:relative}
+.panel.in{animation:slide .35s cubic-bezier(.2,1.2,.4,1)}
+.panel.shake{animation:shake .4s}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font:600 13px var(--mono);margin-bottom:12px}
+.q{font-size:clamp(18px,2.6vw,22px);margin-bottom:22px}
+.m{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.q sub,.q sup,.opt sub,.opt sup,.steps sub,.steps sup{font-size:.7em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;margin:0 3px;line-height:1.25}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.root{border-top:2px solid currentColor;padding:0 2px}
+.tbl{border-collapse:collapse;margin-top:14px;font:600 17px var(--mono)}
+.tbl td,.tbl th{border:2px solid var(--line);padding:5px 18px;text-align:center}
+
+.fields{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.field{display:flex;align-items:center;gap:8px;font:600 18px var(--mono)}
+.field input{font:600 20px var(--mono);width:150px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent);outline:0}
+.field input.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--card))}
+.field input.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
+.keys{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.keys .btn{font-family:var(--mono);min-width:44px}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.opt{position:relative;text-align:left;display:flex;gap:12px;align-items:center;min-height:62px}
+.opt .l{font:700 18px var(--mono);position:relative;width:30px;height:30px;display:grid;place-items:center;flex:none}
+.opt .l svg{position:absolute;inset:-7px;width:44px;height:44px;overflow:visible;pointer-events:none}
+.opt .l path{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160}
+.opt.sel .l path{animation:draw .35s ease-out forwards}
+.opt.good{background:color-mix(in srgb,var(--green) 18%,var(--card))}
+.opt.good .l path{stroke:var(--green);stroke-dashoffset:0}
+.opt.bad{background:color-mix(in srgb,var(--red) 16%,var(--card))}
+.opt.bad .l path{stroke:var(--red)}
+.opt canvas{width:100%;max-width:220px;aspect-ratio:1;margin:0 auto;display:block}
+
+.graph{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:0 auto 18px;border:2px solid var(--line);border-radius:10px;background:var(--card);touch-action:none}
+.graph.live{cursor:crosshair}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.match .col{display:grid;gap:12px;align-content:start}
+.match .col.g{grid-template-columns:1fr 1fr}
+.match canvas{width:100%;aspect-ratio:1;display:block}
+.match .btn{position:relative;padding:8px}
+.tag{position:absolute;top:4px;left:6px;font:700 13px var(--mono);background:var(--mark);color:#14213d;border-radius:5px;padding:0 6px}
+.match .on{background:var(--mark);color:#14213d}
+
+.feedback{margin-top:18px;border-top:2px dashed var(--line);padding-top:16px}
+.verdict{font:800 26px var(--display);animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+.verdict.good{color:var(--green)} .verdict.bad{color:var(--red)} .verdict.warn{color:var(--blue)}
+.steps{margin:10px 0 14px;padding-left:22px;font-family:var(--mono);font-size:15px}
+.hintbox{background:color-mix(in srgb,var(--mark) 30%,var(--card));border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}
+
+.timer{font:800 56px var(--mono);text-align:center;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red);animation:pulse .5s infinite alternate}
+.big{font:800 clamp(56px,12vw,110px) var(--display);line-height:1;text-align:center}
+.center{text-align:center}.center .row{justify-content:center;margin-top:20px}
+
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lab label{display:block;font:600 16px var(--mono);margin-top:14px}
+.lab input[type=range]{width:100%;accent-color:var(--blue);height:30px}
+.props{margin-top:18px;font:500 15px/1.9 var(--mono)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.tabs .on{background:var(--mark);color:#14213d}
+.formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px}
+.formulas .panel{margin:0}
+.formulas li{list-style:none;padding:7px 0;border-bottom:1px solid var(--grid);font-family:var(--mono);font-size:14px}
+.formulas h3{margin-bottom:8px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px}
+.badge{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:14px;opacity:.45}
+.badge.got{opacity:1;background:color-mix(in srgb,var(--mark) 35%,var(--card));box-shadow:4px 4px 0 var(--line)}
+.badge b{font:700 17px var(--display);display:block}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+.pick label{border:2px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--card);cursor:pointer}
+.review{border-top:1px solid var(--grid);padding:14px 0}
+.review .q{font-size:16px;margin:4px 0}
+
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;gap:10px;max-width:min(320px,calc(100vw - 32px))}
+.toast{background:var(--mark);color:#14213d;border:2px solid #14213d;border-radius:10px;padding:10px 16px;font-weight:600;box-shadow:4px 4px 0 #14213d;animation:slide .35s}
+.float{position:fixed;z-index:55;font:800 24px var(--mono);color:var(--blue);pointer-events:none;animation:rise 1s ease-out forwards}
+.modal{position:fixed;inset:0;background:rgba(8,14,28,.6);z-index:40;display:grid;place-items:center;padding:20px}
+.modal .panel{max-width:380px;width:100%;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+
+/* učionica */
+.ltitle{font-size:clamp(22px,3.4vw,30px);margin-bottom:12px}
+.ltext p{max-width:65ch;margin-bottom:10px}
+.dots{display:flex;gap:8px;margin-bottom:18px}
+.dots button{width:30px;height:10px;border:2px solid var(--line);border-radius:6px}
+.dots .seen{background:var(--blue)} .dots .on{background:var(--mark)}
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;margin-top:18px;align-items:start}
+.demo.solo{grid-template-columns:1fr}
+.demo .graph{margin:0;max-width:none}
+.formula{font:600 clamp(18px,2.4vw,22px)/2.2 var(--mono);white-space:pre-wrap}
+.knob{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;vertical-align:top;margin:0 2px 6px}
+.knob .val{grid-column:1/-1;order:-1}
+.knob .val{color:var(--red);border:2px solid var(--red);border-radius:8px;min-width:48px;text-align:center;padding:0 8px;line-height:1.7;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.knob .val.drag{background:var(--red);color:#fff;transform:scale(1.15)}
+.pm{height:22px;min-width:24px;border:2px solid var(--line);border-radius:6px;font:700 16px var(--mono);line-height:1}
+.pm:active{background:var(--mark);color:#14213d}
+.echo{color:var(--red)}
+.tip{font-size:13px;color:var(--soft)}
+.live{margin-top:12px;font:500 16px/1.8 var(--mono);border-left:5px solid var(--red);padding:6px 0 6px 14px}
+.machine{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:30px;font-weight:600}
+.machine span{border:2px solid var(--line);border-radius:12px;padding:8px 16px;text-align:center}
+.machine small{display:block;font-size:12px;color:var(--soft)}
+.machine .box{font-size:14px;background:var(--mark);color:#14213d}
+.machine i{width:28px;height:3px;background:var(--line)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:10px;border-bottom:2px solid var(--line)}
+.bars i{flex:1;background:var(--grid);transition:height .25s}
+.bars i.on{background:var(--red)}
+.digits{font-size:38px} .digits s{color:var(--soft);opacity:.6}
+.check{margin-top:22px;border-top:2px dashed var(--line);padding-top:16px}
+.check .row{margin:10px 0}
+.btn.right{background:var(--green);color:var(--onblue)}
+.btn.wrong{background:var(--red);color:var(--onblue);animation:shake .4s}
+.lnav{margin-top:24px}
+
+@keyframes pulse{to{transform:scale(1.07)}}
+@keyframes slide{from{transform:translateY(22px);opacity:.2}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes pop{from{transform:scale(.5)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{to{transform:translateY(-80px);opacity:0}}
+
+@media (max-width:700px){
+  .hero,.lab,.match,.demo{grid-template-columns:1fr}
+  .hero canvas{display:none}
+  .demo .graph{max-width:280px;margin:0 auto}
+  .bar{gap:8px}
+  .logo{font-size:19px;margin-right:auto}
+  .xp{order:5;flex-basis:100%}
+  .streak{min-width:0}
+  .opts{grid-template-columns:1fr}
+  .topic{grid-template-columns:1fr;gap:6px}
+  .topic .f{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <button type="button" class="logo" id="logo" aria-label="Početna"><em>f(x)</em>&nbsp;vježbaonica</button>
+  <div class="xp"><div class="xp-top"><span id="lvl"></span><span id="xpn"></span></div><div class="track"><i id="xpbar"></i></div></div>
+  <span class="streak" id="streak"></span>
+  <button type="button" class="icon" id="snd">ZVUK</button>
+  <button type="button" class="icon" id="theme">TEMA</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toasts" role="status"></div>
+<script>
+/* Generatori zadataka i provjera odgovora (bez DOM-a, pa se može testirati). */
+const FX = (() => {
+  let rand = Math.random;
+  const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
+  const pick = a => a[ri(0, a.length - 1)];
+  const nz = (a, b) => { let v = 0; while (v === 0) v = ri(a, b); return v; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------- zapis ---------- */
+  const n = v => {
+    let r = Math.round(v * 1e6) / 1e6;
+    if (Object.is(r, -0)) r = 0;
+    return String(r).replace('.', ',').replace('-', '−');
+  };
+  const p = v => v < 0 ? `(${n(v)})` : n(v);                 // u zagradi ako je negativan
+  const sg = v => v < 0 ? ` − ${n(-v)}` : ` + ${n(v)}`;
+  const term = (c, v, first) => {
+    if (c === 0) return '';
+    const a = Math.abs(c), body = (a === 1 && v) ? v : n(a) + v;
+    if (first) return (c < 0 ? '−' : '') + body;
+    return (c < 0 ? ' − ' : ' + ') + body;
+  };
+  const poly = list => {                                     // [[koef, oznaka], ...]
+    let s = '';
+    for (const [c, v] of list) s += term(c, v, s === '');
+    return s || '0';
+  };
+  const lin = (m, b) => poly([[m, 'x'], [b, '']]);
+  const quad = (a, b, c) => poly([[a, 'x²'], [b, 'x'], [c, '']]);
+  const M = s => `<span class="m">${s}</span>`;
+  const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const sub = b => `<sub>${b}</sub>`;
+  const sup = e => `<sup>${e}</sup>`;
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const fr = (a, b) => {                                     // skraćeni razlomak kao tekst
+    if (b < 0) { a = -a; b = -b; }
+    const g = gcd(a, b) || 1; a /= g; b /= g;
+    return b === 1 ? n(a) : `${n(a)}/${b}`;
+  };
+
+  /* ---------- zaokruživanje ---------- */
+  const roundTo = (v, d) => {
+    const k = 10 ** d, r = Math.floor(Math.abs(v) * k + 0.5 + 1e-7) / k;
+    return v < 0 && r !== 0 ? -r : r;
+  };
+  const fixed = (v, d) => roundTo(v, d).toFixed(d).replace('.', ',').replace('-', '−');
+  const safe = (v, d) => { const t = Math.abs(v) * 10 ** d; return Math.abs(t - Math.floor(t) - 0.5) > 1e-4; };
+  const decWord = d => d === 0 ? 'na cijeli broj' : d === 1 ? 'na jednu decimalu' : d === 2 ? 'na dvije decimale' : 'na tri decimale';
+
+  /* ---------- krivulje ---------- */
+  const evalCurve = (c, x) => {
+    switch (c.t) {
+      case 'lin': return c.m * x + c.b;
+      case 'quad': return c.a * x * x + c.b * x + c.c;
+      case 'exp': return (c.s || 1) * Math.pow(c.base, x);
+      case 'log': return x > 0 ? (c.s || 1) * Math.log(x) / Math.log(c.base) : NaN;
+      case 'rec': return 1 / (x - c.a);
+      case 'sqrt': return x >= c.a ? Math.sqrt(x - c.a) : NaN;
+    }
+  };
+
+  /* ---------- gradivni blokovi zadataka ---------- */
+  const num = (q, value, hint, steps, extra) => Object.assign({ type: 'num', q, fields: [''], answer: [value], hint, steps }, extra);
+  const multi = (q, fields, answer, hint, steps, extra) => Object.assign({ type: 'num', q, fields, answer, hint, steps }, extra);
+  const mc = (q, right, wrong, hint, steps, extra) => {
+    const seen = new Set([right]), opts = [right];
+    for (const w of wrong) if (!seen.has(w) && opts.length < 4) { seen.add(w); opts.push(w); }
+    const options = shuffle(opts);
+    return Object.assign({ type: 'choice', q, options: options.map(h => ({ html: h })), correct: options.indexOf(right), hint, steps }, extra);
+  };
+  const mcGraph = (q, right, wrong, hint, steps) => {
+    const key = c => JSON.stringify(c);
+    const seen = new Set([key(right)]), list = [right];
+    for (const w of wrong) if (!seen.has(key(w)) && list.length < 4) { seen.add(key(w)); list.push(w); }
+    const s = shuffle(list);
+    return { type: 'choice', q, options: s.map(c => ({ graph: { range: 6, curves: [c] } })), correct: s.indexOf(right), hint, steps };
+  };
+
+  /* =================================================================== */
+  const G = [];
+  const add = (topic, id, name, diff, make, quick) => G.push({ topic, id, name, diff, make, quick: !!quick });
+
+  /* ---------- 1. POJAM FUNKCIJE ---------- */
+  add('pojam', 'vrijednost', 'Vrijednost funkcije', 1, () => {
+    if (rand() < 0.5) {
+      const a = nz(-6, 6), b = ri(-9, 9), k = ri(-5, 5);
+      return num(`Zadana je funkcija ${M('f(x) = ' + lin(a, b))}. Koliko je ${M(`f(${n(k)})`)}?`, a * k + b,
+        'Umjesto x uvrsti zadani broj.', [`f(${n(k)}) = ${n(a)} · ${p(k)}${sg(b)}`, `f(${n(k)}) = ${n(a * k + b)}`]);
+    }
+    const b = nz(-5, 5), c = ri(-6, 6), k = nz(-4, 4);
+    return num(`Zadana je funkcija ${M('f(x) = ' + quad(1, b, c))}. Koliko je ${M(`f(${n(k)})`)}?`, k * k + b * k + c,
+      'Negativan broj uvrsti u zagradi: (−3)² = 9.', [`f(${n(k)}) = ${p(k)}²${sg(b)} · ${p(k)}${sg(c)}`, `= ${k * k}${sg(b * k)}${sg(c)} = ${n(k * k + b * k + c)}`]);
+  }, true);
+
+  add('pojam', 'argument', 'Za koji x je f(x) = …', 1, () => {
+    const a = nz(-6, 6), b = ri(-9, 9), x = ri(-8, 8), v = a * x + b;
+    return num(`Za koji ${M('x')} funkcija ${M('f(x) = ' + lin(a, b))} ima vrijednost ${M(n(v))}?`, x,
+      'Izjednači izraz s tom vrijednošću i riješi jednadžbu.', [`${lin(a, b)} = ${n(v)}`, `${term(a, 'x', true)} = ${n(v - b)}`, `x = ${n(x)}`]);
+  }, true);
+
+  add('pojam', 'tablica', 'Popuni tablicu', 1, () => {
+    const a = nz(-4, 4), b = ri(-6, 6), xs = shuffle([-3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 3).sort((u, v) => u - v);
+    const q = `Popuni tablicu za ${M('f(x) = ' + lin(a, b))}.<table class="tbl"><tr><th>x</th>${xs.map(x => `<td>${n(x)}</td>`).join('')}</tr><tr><th>f(x)</th>${xs.map(() => '<td>?</td>').join('')}</tr></table>`;
+    return multi(q, xs.map(x => `f(${n(x)}) =`), xs.map(x => a * x + b), 'Svaki x posebno uvrsti u formulu.',
+      xs.map(x => `f(${n(x)}) = ${n(a)} · ${p(x)}${sg(b)} = ${n(a * x + b)}`));
+  });
+
+  add('pojam', 'domena-nazivnik', 'Domena: nazivnik', 2, () => {
+    const a = nz(-9, 9), c = ri(1, 7);
+    return num(`Koji broj ${M('nije')} u domeni funkcije ${M('f(x) = ' + frac(n(c), lin(1, -a)))} ?`, a,
+      'Nazivnik ne smije biti nula.', [`${lin(1, -a)} ≠ 0`, `x ≠ ${n(a)}`]);
+  }, true);
+
+  add('pojam', 'domena-korijen', 'Domena: korijen', 2, () => {
+    const a = nz(-8, 8), k = ri(1, 4), flip = rand() < 0.4;
+    const inside = flip ? `${n(k * a)} − ${k === 1 ? '' : k}x` : lin(k, -k * a);
+    const iv = [`[${n(a)}, +∞⟩`, `⟨−∞, ${n(a)}]`, `⟨${n(a)}, +∞⟩`, `⟨−∞, ${n(a)}⟩`];
+    const right = flip ? iv[1] : iv[0];
+    return mc(`Odredi domenu funkcije ${M(`f(x) = √<span class="root">${inside}</span>`)}`, right, iv.filter(x => x !== right),
+      'Izraz pod korijenom mora biti veći ili jednak nuli.', [`${inside} ≥ 0`, flip ? `x ≤ ${n(a)} (dijelili smo negativnim brojem pa se znak okreće)` : `x ≥ ${n(a)}`, `D = ${right}`]);
+  });
+
+  add('pojam', 'je-funkcija', 'Je li to funkcija?', 1, () => {
+    const set = fun => {
+      const xs = shuffle([1, 2, 3, 4, 5]).slice(0, 3);
+      const pairs = xs.map(x => [x, ri(1, 9)]);
+      if (!fun) pairs[2] = [pairs[0][0], pairs[0][1] % 9 + 1];
+      return '{' + pairs.map(q => `(${q[0]}, ${q[1]})`).join(', ') + '}';
+    };
+    const right = set(true);
+    return mc('Koji skup uređenih parova predstavlja funkciju?', right, [set(false), set(false), set(false), set(false), set(false)],
+      'Kod funkcije se svaki x smije pojaviti s točno jednim y.', ['U funkciji nema dva para s istim prvim, a različitim drugim brojem.', `Rješenje: ${right}`]);
+  }, true);
+
+  add('pojam', 'kompozicija', 'Kompozicija f(g(x))', 2, () => {
+    const a = nz(-4, 4), b = ri(-5, 5), c = nz(-3, 3), d = ri(-5, 5), k = ri(-4, 4), g = c * k + d;
+    return num(`Zadano je ${M('f(x) = ' + lin(a, b))} i ${M('g(x) = ' + lin(c, d))}. Koliko je ${M(`f(g(${n(k)}))`)}?`, a * g + b,
+      'Prvo izračunaj unutarnju funkciju g, pa rezultat uvrsti u f.', [`g(${n(k)}) = ${n(g)}`, `f(${n(g)}) = ${n(a)} · ${p(g)}${sg(b)} = ${n(a * g + b)}`]);
+  });
+
+  add('pojam', 'parnost', 'Parna ili neparna', 2, () => {
+    const t = ri(0, 2), a = nz(-5, 5), b = nz(-6, 6);
+    const names = ['parna', 'neparna', 'ni parna ni neparna'];
+    let f;
+    if (t === 0) f = pick([quad(a, 0, b), poly([[a, 'x⁴'], [b, 'x²']])]);
+    else if (t === 1) f = pick([poly([[a, 'x³'], [b, 'x']]), poly([[a, 'x']])]);
+    else f = pick([quad(a, b, 0), lin(a, b)]);
+    return mc(`Funkcija ${M('f(x) = ' + f)} je:`, names[t], names.filter((_, i) => i !== t),
+      'Parna: f(−x) = f(x). Neparna: f(−x) = −f(x).', ['Uvrsti −x umjesto x i usporedi.', `Funkcija je ${names[t]}.`]);
+  }, true);
+
+  add('pojam', 'inverz', 'Inverzna funkcija', 3, () => {
+    const a = nz(-5, 5), b = ri(-8, 8), x = ri(-7, 7), v = a * x + b;
+    return num(`Za ${M('f(x) = ' + lin(a, b))} izračunaj ${M(`f${sup('−1')}(${n(v)})`)}.`, x,
+      'f⁻¹(v) je onaj x za koji je f(x) = v.', [`${lin(a, b)} = ${n(v)}`, `x = ${n(x)}`]);
+  });
+
+  /* ---------- 2. LINEARNA ---------- */
+  add('linearna', 'nultocka', 'Nultočka', 1, () => {
+    const a = pick([-5, -4, -2, -1, 1, 2, 4, 5]); let b = nz(-12, 12);
+    const x = -b / a;
+    return num(`Odredi nultočku funkcije ${M('f(x) = ' + lin(a, b))}.`, x,
+      'Nultočka je x za koji je f(x) = 0.', [`${lin(a, b)} = 0`, `${term(a, 'x', true)} = ${n(-b)}`, `x = ${n(x)}`]);
+  }, true);
+
+  add('linearna', 'koeficijent', 'Koeficijent smjera', 1, () => {
+    const m = pick([-3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3, 4]), x1 = ri(-5, 3), y1 = ri(-5, 5), dx = 2 * ri(1, 3);
+    const x2 = x1 + dx, y2 = y1 + m * dx;
+    return num(`Odredi koeficijent smjera pravca kroz točke ${M(`A(${n(x1)}, ${n(y1)})`)} i ${M(`B(${n(x2)}, ${n(y2)})`)}.`, m,
+      'a = (y₂ − y₁) / (x₂ − x₁)', [`a = (${n(y2)} − ${p(y1)}) / (${n(x2)} − ${p(x1)})`, `a = ${n(y2 - y1)} / ${n(dx)} = ${n(m)}`]);
+  }, true);
+
+  add('linearna', 'jednadzba', 'Jednadžba pravca', 2, () => {
+    const a = nz(-4, 4), b = ri(-7, 7), x1 = ri(-4, 1), x2 = x1 + ri(1, 4);
+    return multi(`Pravac ${M('y = ax + b')} prolazi točkama ${M(`A(${n(x1)}, ${n(a * x1 + b)})`)} i ${M(`B(${n(x2)}, ${n(a * x2 + b)})`)}. Odredi ${M('a')} i ${M('b')}.`,
+      ['a =', 'b ='], [a, b], 'Prvo nađi a, zatim uvrsti jednu točku i izračunaj b.',
+      [`a = ${n(a * (x2 - x1))} / ${n(x2 - x1)} = ${n(a)}`, `${n(a * x1 + b)} = ${n(a)} · ${p(x1)} + b`, `b = ${n(b)}`, `y = ${lin(a, b)}`]);
+  });
+
+  add('linearna', 'sjeciste', 'Sjecište pravaca', 2, () => {
+    const x = ri(-5, 5), y = ri(-6, 6), a = nz(-3, 3); let c = a;
+    while (c === a) c = nz(-4, 4);
+    const b = y - a * x, d = y - c * x;
+    return multi(`Odredi sjecište pravaca ${M('y = ' + lin(a, b))} i ${M('y = ' + lin(c, d))}.`, ['x =', 'y ='], [x, y],
+      'U sjecištu su y-ovi jednaki: izjednači desne strane.', [`${lin(a, b)} = ${lin(c, d)}`, `x = ${n(x)}`, `y = ${n(y)}`],
+      { after: { range: 10, curves: [{ t: 'lin', m: a, b }, { t: 'lin', m: c, b: d }], points: [{ x, y }] } });
+  });
+
+  add('linearna', 'tok', 'Rastuća ili padajuća', 1, () => {
+    const a = pick([-7, -4, -2, -1, 0, 1, 3, 5, 8]), b = nz(-9, 9);
+    const f = a === 0 ? n(b) : (rand() < 0.5 ? lin(a, b) : `${n(b)}${term(a, 'x', false)}`);
+    const names = ['rastuća', 'padajuća', 'konstantna'], right = a > 0 ? names[0] : a < 0 ? names[1] : names[2];
+    return mc(`Funkcija ${M('f(x) = ' + f)} je:`, right, names.filter(s => s !== right), 'Gledaj predznak broja uz x.',
+      [`Koeficijent uz x je ${n(a)}.`, `Funkcija je ${right}.`]);
+  }, true);
+
+  add('linearna', 'okomiti', 'Paralelni i okomiti pravci', 2, () => {
+    const a = pick([-5, -4, -2, -1, -0.5, 0.5, 1, 2, 4, 5]), b = ri(-8, 8), perp = rand() < 0.65;
+    const r = perp ? -1 / a : a;
+    return num(`Koliki je koeficijent smjera pravca koji je ${perp ? 'okomit' : 'paralelan'} na pravac ${M('y = ' + lin(a, b))}?`, r,
+      perp ? 'Za okomite pravce vrijedi a₁ · a₂ = −1.' : 'Paralelni pravci imaju isti koeficijent smjera.',
+      perp ? [`a₂ = −1 / ${p(a)}`, `a₂ = ${n(r)}`] : [`a₂ = a₁ = ${n(a)}`]);
+  }, true);
+
+  add('linearna', 'nacrtaj', 'Nacrtaj pravac', 1, () => {
+    const m = pick([-3, -2, -1, -0.5, 0.5, 1, 2, 3]), b = ri(-4, 4);
+    return { type: 'graphLine', q: `Povuci točke A i B tako da pravac bude graf funkcije ${M('y = ' + lin(m, b))}.`, m, b,
+      hint: 'Kreni od točke (0, b). Zatim se pomakni 1 udesno i a prema gore (ili dolje ako je a negativan).',
+      steps: [`Odsječak na osi y: (0, ${n(b)})`, `Još jedna točka: (2, ${n(2 * m + b)})`], after: { range: 10, curves: [{ t: 'lin', m, b }] } };
+  });
+
+  add('linearna', 'graf-izbor', 'Zaokruži graf', 1, () => {
+    const m = pick([-2, -1, 1, 2]), b = nz(-3, 3), c = (m2, b2) => ({ t: 'lin', m: m2, b: b2 });
+    return mcGraph(`Koji graf pripada funkciji ${M('f(x) = ' + lin(m, b))}?`, c(m, b), [c(-m, b), c(m, -b), c(-m, -b), c(m * 2, b)],
+      'Provjeri gdje pravac siječe os y i raste li ili pada.', [`Siječe os y u ${n(b)}.`, m > 0 ? 'Koeficijent je pozitivan pa pravac raste.' : 'Koeficijent je negativan pa pravac pada.']);
+  });
+
+  add('linearna', 'ocitaj', 'Očitaj pravac s grafa', 2, () => {
+    const a = pick([-3, -2, -1, -0.5, 0.5, 1, 2, 3]), b = ri(-4, 4);
+    return multi(`Pravac na slici ima jednadžbu ${M('y = ax + b')}. Očitaj ${M('a')} i ${M('b')}.`, ['a =', 'b ='], [a, b],
+      'b je mjesto gdje pravac siječe os y. a je pomak po y kad se x poveća za 1.', [`b = ${n(b)}`, `a = ${n(a)}`],
+      { graph: { range: 8, curves: [{ t: 'lin', m: a, b }] } });
+  });
+
+  add('linearna', 'oznaci-nultocku', 'Označi nultočku', 1, () => {
+    const a = pick([-2, -1, 1, 2]), x = ri(-5, 5), b = -a * x;
+    return { type: 'graphPoint', q: `Na mreži označi nultočku funkcije ${M('f(x) = ' + lin(a, b))}.`, x, y: 0,
+      hint: 'Nultočka leži na osi x, dakle y = 0.', steps: [`${lin(a, b)} = 0`, `x = ${n(x)}, točka (${n(x)}, 0)`], after: { range: 8, curves: [{ t: 'lin', m: a, b }], points: [{ x, y: 0 }] } };
+  });
+
+  add('linearna', 'primjena', 'Zadatak riječima', 2, () => {
+    const kind = ri(0, 2), back = rand() < 0.4;
+    const [start, per, k] = [pick([80, 120, 150, 200, 250]), pick([15, 20, 25, 30, 40]), ri(3, 14)];
+    const t = [
+      ['Izrada web stranice košta', 'fiksno', 'po svakoj podstranici', 'podstranica', 'Koliko podstranica ima stranica'],
+      ['Freelancer za dizajn naplaćuje', 'za dogovor', 'po satu rada', 'sati rada', 'Koliko je sati radio'],
+      ['Održavanje web trgovine košta', 'za postavljanje', 'mjesečno', 'mjeseci', 'Koliko je mjeseci plaćeno']][kind];
+    const total = start + per * k;
+    const intro = `${t[0]} ${start} € ${t[1]} i ${per} € ${t[2]}.`;
+    if (back) return num(`${intro} ${t[4]} ako je ukupna cijena ${total} €?`, k, 'Postavi jednadžbu: početni iznos + cijena po komadu · x = ukupno.',
+      [`${start} + ${per}x = ${total}`, `${per}x = ${total - start}`, `x = ${k}`]);
+    return num(`${intro} Kolika je ukupna cijena u eurima za ${k} ${t[3]}?`, total, 'f(x) = cijena po komadu · x + početni iznos', [`f(x) = ${per}x + ${start}`, `f(${k}) = ${total}`]);
+  });
+
+  /* ---------- 3. KVADRATNA ---------- */
+  const roots = () => { let r = ri(-7, 7), s = r; while (s === r) s = ri(-7, 7); return [r, s]; };
+
+  add('kvadratna', 'nultocke', 'Nultočke', 1, () => {
+    const [r, s] = roots(), a = pick([1, 1, 1, -1, 2]), b = -a * (r + s), c = a * r * s, D = b * b - 4 * a * c;
+    return multi(`Odredi nultočke funkcije ${M('f(x) = ' + quad(a, b, c))}.`, ['x₁ =', 'x₂ ='], [r, s],
+      'x₁,₂ = (−b ± √D) / 2a, gdje je D = b² − 4ac.', [`a = ${n(a)}, b = ${n(b)}, c = ${n(c)}`, `D = ${n(D)}`, `x = (${n(-b)} ± ${Math.sqrt(D)}) / ${n(2 * a)}`, `x₁ = ${n(r)}, x₂ = ${n(s)}`],
+      { unordered: true });
+  });
+
+  add('kvadratna', 'diskriminanta', 'Diskriminanta', 1, () => {
+    const a = nz(-4, 4), b = ri(-8, 8), c = ri(-7, 7);
+    return num(`Izračunaj diskriminantu za ${M(quad(a, b, c) + ' = 0')}.`, b * b - 4 * a * c, 'D = b² − 4ac. Pazi na predznake.',
+      [`D = ${p(b)}² − 4 · ${p(a)} · ${p(c)}`, `D = ${n(b * b - 4 * a * c)}`]);
+  }, true);
+
+  add('kvadratna', 'broj-nultocaka', 'Koliko nultočaka', 2, () => {
+    const t = ri(0, 2), a = pick([1, -1, 2]), h = ri(-4, 4);
+    const k = t === 1 ? 0 : (t === 2 ? -Math.sign(a) : Math.sign(a)) * ri(1, 6);
+    const b = -2 * a * h, c = a * h * h + k, D = b * b - 4 * a * c;
+    const names = ['nijednu', 'jednu (dvostruku)', 'dvije različite'];
+    return mc(`Koliko realnih nultočaka ima ${M('f(x) = ' + quad(a, b, c))}?`, names[t], names.filter((_, i) => i !== t),
+      'Predznak diskriminante: D > 0 dvije, D = 0 jedna, D < 0 nijedna.', [`D = ${n(D)}`, `Funkcija ima ${names[t]}.`]);
+  }, true);
+
+  add('kvadratna', 'tjeme', 'Tjeme parabole', 2, () => {
+    const a = pick([1, -1, 2, -2]), h = ri(-5, 5), k = ri(-8, 8), b = -2 * a * h, c = a * h * h + k;
+    return multi(`Odredi tjeme ${M('T(x₀, y₀)')} parabole ${M('f(x) = ' + quad(a, b, c))}.`, ['x₀ =', 'y₀ ='], [h, k],
+      'x₀ = −b / 2a, a y₀ = f(x₀).', [`x₀ = ${n(-b)} / ${n(2 * a)} = ${n(h)}`, `y₀ = f(${n(h)}) = ${n(k)}`]);
+  });
+
+  add('kvadratna', 'ekstrem', 'Najmanja i najveća vrijednost', 2, () => {
+    const a = pick([1, -1, 2, -2, 3]), h = ri(-4, 4), k = ri(-9, 9), b = -2 * a * h, c = a * h * h + k;
+    return num(`Kolika je ${a > 0 ? 'najmanja' : 'najveća'} vrijednost funkcije ${M('f(x) = ' + quad(a, b, c))}?`, k,
+      'To je y-koordinata tjemena.', [`x₀ = −b / 2a = ${n(h)}`, `f(${n(h)}) = ${n(k)}`]);
+  });
+
+  add('kvadratna', 'nacrtaj', 'Namjesti parabolu', 2, () => {
+    const a = pick([1, -1, 0.5, -0.5, 2, -2]), h = ri(-4, 4), k = ri(-4, 4), b = -2 * a * h, c = a * h * h + k;
+    return { type: 'graphPara', q: `Povuci tjeme T i točku P tako da dobiješ graf funkcije ${M('f(x) = ' + quad(a, b, c))}.`, a, h, k,
+      hint: 'Najprije izračunaj tjeme. Točku P stavi malo udesno od tjemena i izračunaj njezin y.',
+      steps: [`T(${n(h)}, ${n(k)})`, `P(${n(h + (Math.abs(a) === 2 ? 1 : 2))}, ${n(k + a * (Math.abs(a) === 2 ? 1 : 4))})`], after: { range: 8, curves: [{ t: 'quad', a, b, c }] } };
+  });
+
+  add('kvadratna', 'graf-izbor', 'Zaokruži graf', 1, () => {
+    const a = pick([1, -1]), h = nz(-3, 3), k = nz(-3, 3);
+    const c = (a2, h2, k2) => ({ t: 'quad', a: a2, b: -2 * a2 * h2, c: a2 * h2 * h2 + k2 });
+    const r = c(a, h, k);
+    return mcGraph(`Koji graf pripada funkciji ${M('f(x) = ' + quad(r.a, r.b, r.c))}?`, r, [c(-a, h, k), c(a, -h, k), c(a, h, -k), c(a, -h, -k)],
+      'Predznak a određuje otvor, a tjeme položaj.', [`a = ${n(a)}: otvor prema ${a > 0 ? 'gore' : 'dolje'}.`, `Tjeme T(${n(h)}, ${n(k)}).`]);
+  });
+
+  add('kvadratna', 'oznaci-tjeme', 'Označi tjeme', 2, () => {
+    const a = pick([1, -1]), h = ri(-5, 5), k = ri(-5, 5), b = -2 * a * h, c = a * h * h + k;
+    return { type: 'graphPoint', q: `Na mreži označi tjeme parabole ${M('f(x) = ' + quad(a, b, c))}.`, x: h, y: k,
+      hint: 'x₀ = −b / 2a', steps: [`x₀ = ${n(h)}`, `y₀ = ${n(k)}`], after: { range: 8, curves: [{ t: 'quad', a, b, c }], points: [{ x: h, y: k }] } };
+  });
+
+  add('kvadratna', 'viete', 'Viètove formule', 2, () => {
+    const a = pick([1, 1, 2, 4, 5]), b = nz(-12, 12), c = -ri(1, 12);
+    return multi(`Bez rješavanja jednadžbe ${M(quad(a, b, c) + ' = 0')} odredi zbroj i umnožak rješenja.`, ['x₁ + x₂ =', 'x₁ · x₂ ='], [-b / a, c / a],
+      'x₁ + x₂ = −b/a, x₁ · x₂ = c/a', [`x₁ + x₂ = ${n(-b / a)}`, `x₁ · x₂ = ${n(c / a)}`]);
+  });
+
+  add('kvadratna', 'nejednadzba', 'Kvadratna nejednadžba', 3, () => {
+    let [r, s] = roots(); if (r > s) [r, s] = [s, r];
+    const a = pick([1, 1, -1]), b = -a * (r + s), c = a * r * s, sign = pick(['<', '>', '≤', '≥']);
+    const strict = sign === '<' || sign === '>', wantNeg = sign === '<' || sign === '≤';
+    const inside = (a > 0) === wantNeg;
+    const I = st => st ? `⟨${n(r)}, ${n(s)}⟩` : `[${n(r)}, ${n(s)}]`;
+    const O = st => st ? `⟨−∞, ${n(r)}⟩ ∪ ⟨${n(s)}, +∞⟩` : `⟨−∞, ${n(r)}] ∪ [${n(s)}, +∞⟩`;
+    const right = inside ? I(strict) : O(strict);
+    return mc(`Riješi nejednadžbu ${M(`${quad(a, b, c)} ${sign === '<' ? '&lt;' : sign === '>' ? '&gt;' : sign} 0`)}`, right, [I(strict), O(strict), I(!strict), O(!strict)].filter(x => x !== right),
+      'Nađi nultočke, skiciraj parabolu i pogledaj gdje je iznad ili ispod osi x.',
+      [`Nultočke: ${n(r)} i ${n(s)}`, `Parabola je otvorena prema ${a > 0 ? 'gore' : 'dolje'}.`, `Rješenje: x ∈ ${right}`],
+      { after: { range: 9, curves: [{ t: 'quad', a, b, c }], points: [{ x: r, y: 0 }, { x: s, y: 0 }] } });
+  });
+
+  add('kvadratna', 'faktori', 'Rastav na faktore', 2, () => {
+    let r = nz(-7, 7), s = r; while (s === r || s === -r) s = nz(-7, 7);
+    const F = (u, v) => `(${lin(1, -u)})(${lin(1, -v)})`;
+    return mc(`Koji je rastav na faktore za ${M(quad(1, -(r + s), r * s))}?`, F(r, s), [F(-r, -s), F(r, -s), F(-r, s)],
+      'ax² + bx + c = a(x − x₁)(x − x₂)', [`Nultočke: ${n(r)} i ${n(s)}`, F(r, s)]);
+  }, true);
+
+  add('kvadratna', 'dvostruko', 'Parametar c', 3, () => {
+    const b = 2 * nz(-9, 9);
+    return num(`Za koji ${M('c')} jednadžba ${M(`x²${term(b, 'x')} + c = 0`)} ima dvostruko rješenje?`, b * b / 4,
+      'Dvostruko rješenje znači D = 0.', [`D = ${p(b)}² − 4c = 0`, `c = ${b * b} / 4 = ${b * b / 4}`]);
+  });
+
+  add('kvadratna', 'lopta', 'Zadatak: lopta u zraku', 3, () => {
+    const v = 10 * ri(1, 5);
+    return multi(`Lopta je bačena uvis. Njezina visina u metrima nakon ${M('t')} sekundi je ${M(`h(t) = −5t² + ${v}t`)}. Kada postiže najveću visinu i kolika je ta visina?`,
+      ['t (s) =', 'h (m) ='], [v / 10, v * v / 20], 'Najveća visina je u tjemenu parabole.', [`t = −b / 2a = ${v} / 10 = ${n(v / 10)} s`, `h(${n(v / 10)}) = ${n(v * v / 20)} m`]);
+  });
+
+  add('kvadratna', 'zaokruzi-nultocke', 'Nultočke uz zaokruživanje', 3, () => {
+    let b, c, D, x1, x2;
+    do { b = nz(-9, 9); c = nz(-9, 9); D = b * b - 4 * c; x1 = (-b - Math.sqrt(D)) / 2; x2 = (-b + Math.sqrt(D)) / 2; }
+    while (D <= 0 || Number.isInteger(Math.sqrt(D)) || !safe(x1, 2) || !safe(x2, 2));
+    return multi(`Izračunaj nultočke funkcije ${M('f(x) = ' + quad(1, b, c))} i zaokruži ih na dvije decimale.`, ['x₁ =', 'x₂ ='], [x1, x2],
+      'Primijeni formulu za rješenja, a zaokruži tek na kraju.', [`D = ${D}`, `x = (${n(-b)} ± √${D}) / 2`, `x₁ ≈ ${fixed(x1, 2)}, x₂ ≈ ${fixed(x2, 2)}`], { unordered: true, dec: 2 });
+  });
+
+  /* ---------- 4. EKSPONENCIJALNA ---------- */
+  add('eksponencijalna', 'vrijednost', 'Vrijednost potencije', 1, () => {
+    const a = pick([2, 3, 4, 5, 10]), k = a >= 5 ? ri(-2, 3) : ri(-3, 4), v = Math.pow(a, k);
+    return num(`Za ${M(`f(x) = ${a}${sup('x')}`)} izračunaj ${M(`f(${n(k)})`)}.${k < 0 ? ' Upiši kao razlomak.' : ''}`, v,
+      'a⁰ = 1, a⁻ⁿ = 1/aⁿ', [k < 0 ? `${a}${sup(n(k))} = 1/${a}${sup(-k)} = 1/${a ** -k}` : `${a}${sup(k)} = ${v}`]);
+  }, true);
+
+  add('eksponencijalna', 'jednadzba', 'Eksponencijalna jednadžba', 1, () => {
+    const a = pick([2, 3, 5]), m = pick([1, 1, 2, 3]), c = ri(-4, 4), x = ri(-3, 4), e = m * x + c;
+    const right = e < 0 ? frac(1, a ** -e) : String(a ** e);
+    return num(`Riješi: ${M(`${a}${sup(lin(m, c))} = ${right}`)}`, x, 'Obje strane zapiši kao potencije iste baze i izjednači eksponente.',
+      [`${a}${sup(lin(m, c))} = ${a}${sup(n(e))}`, `${lin(m, c)} = ${n(e)}`, `x = ${n(x)}`]);
+  });
+
+  add('eksponencijalna', 'baze', 'Različite baze', 2, () => {
+    const a = pick([2, 3, 5]), m = a === 5 ? 2 : pick([2, 3]); let k = m;
+    while (k === m) k = ri(1, a === 2 ? 6 : 4);
+    return num(`Riješi: ${M(`${a ** m}${sup('x')} = ${a ** k}`)} (može i razlomak)`, k / m, `Oba broja zapiši s bazom ${a}.`,
+      [`(${a}${sup(m)})${sup('x')} = ${a}${sup(k)}`, `${m}x = ${k}`, `x = ${fr(k, m)}`]);
+  });
+
+  add('eksponencijalna', 'tok', 'Rast ili pad', 1, () => {
+    const base = pick([['2', 2], ['5', 5], ['1,5', 1.5], ['0,3', 0.3], ['0,8', 0.8], [frac(1, 3), 1 / 3], [frac(5, 2), 2.5], [frac(3, 4), 0.75]]);
+    const right = base[1] > 1 ? 'rastuća' : 'padajuća';
+    const shown = base[0].includes('frac') ? `(${base[0]})` : base[0];
+    return mc(`Funkcija ${M(`f(x) = ${shown}${sup('x')}`)} je:`, right, [right === 'rastuća' ? 'padajuća' : 'rastuća', 'konstantna'],
+      'Za bazu veću od 1 funkcija raste, za bazu između 0 i 1 pada.', [`Baza je ${base[1] > 1 ? 'veća' : 'manja'} od 1, pa je funkcija ${right}.`]);
+  }, true);
+
+  add('eksponencijalna', 'graf-izbor', 'Zaokruži graf', 2, () => {
+    const all = [{ t: 'exp', base: 2 }, { t: 'exp', base: 0.5 }, { t: 'exp', base: 2, s: -1 }, { t: 'exp', base: 0.5, s: -1 }];
+    const names = [`2${sup('x')}`, `(${frac(1, 2)})${sup('x')}`, `−2${sup('x')}`, `−(${frac(1, 2)})${sup('x')}`], i = ri(0, 3);
+    return mcGraph(`Koji graf pripada funkciji ${M('f(x) = ' + names[i])}?`, all[i], all.filter((_, j) => j !== i),
+      'Izračunaj f(0) i f(1).', [`f(0) = ${i < 2 ? 1 : '−1'}`, `f(1) = ${['2', '0,5', '−2', '−0,5'][i]}`]);
+  });
+
+  add('eksponencijalna', 'nejednadzba', 'Eksponencijalna nejednadžba', 3, () => {
+    const a = pick([2, 3, 0.5]), k = ri(1, 4), sign = pick(['>', '<']);
+    const flip = a < 1, greater = (sign === '>') !== flip;
+    const G1 = `x &gt; ${k}`, L1 = `x &lt; ${k}`, base = a < 1 ? `(${frac(1, 2)})` : String(a);
+    const value = a < 1 ? frac(1, 2 ** k) : String(a ** k);
+    return mc(`Riješi: ${M(`${base}${sup('x')} ${sign === '>' ? '&gt;' : '&lt;'} ${value}`)}`, greater ? G1 : L1, [greater ? L1 : G1, `x &gt; −${k}`, `x &lt; −${k}`],
+      'Ako je baza manja od 1, znak nejednakosti se okreće.', [`${base}${sup('x')} ${sign === '>' ? '&gt;' : '&lt;'} ${base}${sup(k)}`, flip ? 'Baza je manja od 1: znak okrećemo.' : 'Baza je veća od 1: znak ostaje.', greater ? G1 : L1]);
+  });
+
+  add('eksponencijalna', 'posjetitelji', 'Zadatak: rast posjeta', 2, () => {
+    let N0, pct, t, v;
+    do { N0 = 100 * ri(4, 60); pct = pick([4, 5, 8, 10, 12, 15, 20]); t = ri(2, 6); v = N0 * Math.pow(1 + pct / 100, t); } while (!safe(v, 0));
+    return num(`Web stranica ima ${N0} posjeta mjesečno. Broj posjeta raste ${pct} % svaki mjesec. Koliko će ih biti nakon ${t} mjeseci? Zaokruži na cijeli broj.`, v,
+      'N(t) = N₀ · (1 + p/100)ᵗ', [`N(t) = ${N0} · ${n(1 + pct / 100)}${sup('t')}`, `N(${t}) ≈ ${fixed(v, 0)}`], { dec: 0 });
+  });
+
+  add('eksponencijalna', 'pad-vrijednosti', 'Zadatak: pad vrijednosti', 2, () => {
+    let V, pct, t, v;
+    do { V = 50 * ri(10, 40); pct = pick([10, 15, 20, 25, 30]); t = ri(2, 5); v = V * Math.pow(1 - pct / 100, t); } while (!safe(v, 2));
+    return num(`Prijenosnik vrijedi ${V} €. Svake godine izgubi ${pct} % vrijednosti. Koliko vrijedi nakon ${t} godina? Zaokruži na dvije decimale.`, v,
+      'V(t) = V₀ · (1 − p/100)ᵗ', [`V(${t}) = ${V} · ${n(1 - pct / 100)}${sup(t)}`, `≈ ${fixed(v, 2)} €`], { dec: 2 });
+  });
+
+  /* ---------- 5. LOGARITAMSKA ---------- */
+  add('logaritamska', 'vrijednost', 'Izračunaj logaritam', 1, () => {
+    const [b, arg, k] = pick([[2, '2', 1], [2, '8', 3], [2, '16', 4], [2, '32', 5], [2, '64', 6], [3, '9', 2], [3, '27', 3], [3, '81', 4], [5, '25', 2], [5, '125', 3], [10, '1000', 3], [10, '100 000', 5],
+      [7, '49', 2], [4, '1', 0], [9, '1', 0], [2, frac(1, 4), -2], [3, frac(1, 27), -3], [5, frac(1, 5), -1], [10, '0,01', -2], [4, '2', 0.5], [9, '3', 0.5], [8, '2', 1 / 3], [8, '4', 2 / 3], [4, '8', 1.5]]);
+    return num(`Izračunaj ${M(`log${sub(b)} ${arg}`)}`, k, `Pitaj se: na koju potenciju treba dići ${b}?`,
+      [`${b}${sup(Number.isInteger(k * 2) ? n(k) : fr(Math.round(k * 3), 3))} = ${arg}`, `Rezultat: ${Number.isInteger(k * 2) ? n(k) : fr(Math.round(k * 3), 3)}`]);
+  }, true);
+
+  add('logaritamska', 'jednadzba', 'Jednadžba log x = k', 1, () => {
+    const b = pick([2, 3, 4, 5, 10]), k = b >= 5 ? ri(0, 3) : ri(-1, 4), v = Math.pow(b, k);
+    return num(`Riješi: ${M(`log${sub(b)} x = ${n(k)}`)}`, v, 'log_b x = k znači x = bᵏ.', [`x = ${b}${sup(n(k))}`, `x = ${k < 0 ? fr(1, b) : v}`]);
+  }, true);
+
+  add('logaritamska', 'pomak', 'Jednadžba s pomakom', 2, () => {
+    const b = pick([2, 3, 5]), k = ri(1, b === 5 ? 2 : 4), c = nz(-9, 9), x = b ** k - c;
+    return num(`Riješi: ${M(`log${sub(b)} (${lin(1, c)}) = ${k}`)}`, x, 'Prijeđi iz logaritamskog u eksponencijalni zapis.',
+      [`${lin(1, c)} = ${b}${sup(k)} = ${b ** k}`, `x = ${n(x)}`]);
+  });
+
+  add('logaritamska', 'svojstva', 'Svojstva logaritama', 2, () => {
+    const [b, u, v, k, op] = pick([[6, 4, 9, 2, '+'], [6, 2, 3, 1, '+'], [10, 4, 25, 2, '+'], [10, 2, 50, 2, '+'], [10, 20, 50, 3, '+'], [2, 48, 3, 4, '−'], [2, 40, 5, 3, '−'], [3, 54, 2, 3, '−'], [5, 100, 4, 2, '−'], [12, 16, 9, 2, '+'], [4, 2, 8, 2, '+'], [3, 162, 2, 4, '−']]);
+    return num(`Izračunaj ${M(`log${sub(b)} ${u} ${op} log${sub(b)} ${v}`)}`, k,
+      op === '+' ? 'Zbroj logaritama je logaritam umnoška.' : 'Razlika logaritama je logaritam kvocijenta.',
+      [`= log${sub(b)} (${u} ${op === '+' ? '·' : ':'} ${v}) = log${sub(b)} ${op === '+' ? u * v : u / v}`, `= ${k}`]);
+  });
+
+  add('logaritamska', 'baza', 'Nepoznata baza', 3, () => {
+    const b = ri(2, 9), k = b > 5 ? 2 : ri(2, 3);
+    return num(`Odredi bazu: ${M(`log${sub('x')} ${b ** k} = ${k}`)}`, b, 'xᵏ = broj, a baza je pozitivna i različita od 1.', [`x${sup(k)} = ${b ** k}`, `x = ${b}`]);
+  });
+
+  add('logaritamska', 'domena', 'Domena logaritma', 2, () => {
+    const a = nz(-9, 9), k = ri(1, 4);
+    const right = `⟨${n(a)}, +∞⟩`;
+    return mc(`Odredi domenu funkcije ${M(`f(x) = log (${lin(k, -k * a)})`)}`, right, [`[${n(a)}, +∞⟩`, `⟨−∞, ${n(a)}⟩`, `⟨${n(-a)}, +∞⟩`],
+      'Broj pod logaritmom mora biti strogo veći od nule.', [`${lin(k, -k * a)} &gt; 0`, `x &gt; ${n(a)}`]);
+  });
+
+  add('logaritamska', 'zapis', 'Pretvori zapis', 1, () => {
+    const a = ri(2, 7), k = a > 4 ? 2 : a === 2 ? 3 : ri(3, 4), N = a ** k;
+    const L = (b, x, y) => `log${sub(b)} ${x} = ${y}`;
+    return mc(`Kako se ${M(`${a}${sup(k)} = ${N}`)} zapisuje pomoću logaritma?`, L(a, N, k), [L(k, N, a), L(N, a, k), L(a, k, N)],
+      'Baza potencije ostaje baza logaritma.', [L(a, N, k)]);
+  }, true);
+
+  add('logaritamska', 'kalkulator', 'Logaritam na kalkulatoru', 2, () => {
+    let N, v; do { N = ri(2, 900); v = Math.log10(N); } while (Number.isInteger(v) || !safe(v, 3));
+    return num(`Izračunaj ${M(`log ${N}`)} (baza 10) i zaokruži na tri decimale.`, v, 'Koristi tipku log na kalkulatoru.', [`log ${N} ≈ ${fixed(v, 3)}`], { dec: 3 });
+  });
+
+  add('logaritamska', 'eks-log', 'Jednadžba pomoću logaritma', 3, () => {
+    let a, N, v; do { a = pick([2, 3, 5, 7]); N = ri(3, 200); v = Math.log(N) / Math.log(a); } while (Math.abs(v - Math.round(v)) < 1e-9 || !safe(v, 2));
+    return num(`Riješi ${M(`${a}${sup('x')} = ${N}`)} i zaokruži na dvije decimale.`, v, 'x = log N / log a', [`x = log ${N} / log ${a}`, `x ≈ ${fixed(v, 2)}`], { dec: 2 });
+  });
+
+  add('logaritamska', 'graf-izbor', 'Zaokruži graf', 2, () => {
+    const all = [{ t: 'log', base: 2 }, { t: 'log', base: 0.5 }, { t: 'exp', base: 2 }, { t: 'exp', base: 0.5 }];
+    const i = ri(0, 1), name = i === 0 ? `log${sub(2)} x` : `log${sub('1/2')} x`;
+    return mcGraph(`Koji graf pripada funkciji ${M('f(x) = ' + name)}?`, all[i], all.filter((_, j) => j !== i),
+      'Graf logaritma prolazi točkom (1, 0).', ['Prolazi točkom (1, 0) i postoji samo za x > 0.', i === 0 ? 'Baza veća od 1: funkcija raste.' : 'Baza manja od 1: funkcija pada.']);
+  });
+
+  /* ---------- 6. ZAOKRUŽIVANJE ---------- */
+  add('zaokruzivanje', 'decimale', 'Zaokruži broj', 1, () => {
+    const d = ri(0, 3);
+    let k = ri(100000, 9999999);                              // pet decimala
+    const step = 10 ** (5 - d);
+    if (rand() < 0.25) k = Math.floor(k / step) * step + step / 2;   // granični slučaj s peticom
+    const r = Math.floor((k + step / 2) / step) * step;
+    const s = String(k).padStart(6, '0'), shown = s.slice(0, -5) + ',' + s.slice(-5);
+    const next = s[s.length - 5 + d];
+    return num(`Zaokruži broj ${M(shown)} ${decWord(d)}.`, r / 1e5, 'Gledaj prvu znamenku koju odbacuješ: 5 ili više zaokružuje prema gore.',
+      [`Prva odbačena znamenka je ${next}.`, +next >= 5 ? 'Zato zadnju zadržanu znamenku povećavamo za 1.' : 'Zato zadnja zadržana znamenka ostaje ista.'], { dec: d });
+  }, true);
+
+  add('zaokruzivanje', 'korijen', 'Zaokruži korijen', 1, () => {
+    let k, d, v; do { k = ri(2, 200); d = ri(1, 3); v = Math.sqrt(k); } while (Number.isInteger(v) || !safe(v, d));
+    return num(`Izračunaj ${M('√' + k)} i zaokruži ${decWord(d)}.`, v, 'Izračunaj više decimala nego što trebaš pa zaokruži.', [`√${k} = ${v.toFixed(5).replace('.', ',')}…`, `≈ ${fixed(v, d)}`], { dec: d });
+  });
+
+  add('zaokruzivanje', 'razlomak', 'Razlomak u decimalni broj', 2, () => {
+    let a, b, v; do { b = pick([3, 6, 7, 9, 11, 13]); a = ri(1, 40); v = a / b; } while (a % b === 0 || !safe(v, 3));
+    return num(`Zapiši ${M(frac(a, b))} kao decimalni broj zaokružen na tri decimale.`, v, 'Podijeli brojnik nazivnikom.', [`${a} : ${b} = ${v.toFixed(5).replace('.', ',')}…`, `≈ ${fixed(v, 3)}`], { dec: 3 });
+  });
+
+  add('zaokruzivanje', 'nultocka', 'Nultočka uz zaokruživanje', 2, () => {
+    let a, b, v; do { a = pick([3, 6, 7, 9, 11]) * pick([1, -1]); b = nz(-25, 25); v = -b / a; } while (b % a === 0 || !safe(v, 2));
+    return num(`Odredi nultočku funkcije ${M('f(x) = ' + lin(a, b))} i zaokruži na dvije decimale.`, v, 'x = −b / a', [`x = ${n(-b)} / ${p(a)}`, `≈ ${fixed(v, 2)}`], { dec: 2 });
+  });
+
+  add('zaokruzivanje', 'krug', 'Površina kruga P(r)', 2, () => {
+    let r, v; do { r = ri(11, 120) / 10; v = Math.PI * r * r; } while (!safe(v, 2));
+    return num(`Površina kruga kao funkcija polumjera je ${M('P(r) = r²π')}. Izračunaj ${M(`P(${n(r)})`)} na dvije decimale.`, v, 'Koristi tipku π, a ne 3,14.', [`P = ${n(r)}² · π`, `≈ ${fixed(v, 2)}`], { dec: 2 });
+  });
+
+  /* ---------- spajanje ---------- */
+  const matchTask = (topic, items) => {
+    const s = shuffle(items).slice(0, 4);
+    const order = shuffle([0, 1, 2, 3]);
+    return { type: 'match', q: 'Spoji svaku formulu s njezinim grafom. Klikni formulu, zatim graf.', left: s.map(i => M(i[0])),
+      right: order.map(i => ({ range: 6, curves: [s[i][1]] })), pairs: order.reduce((acc, src, pos) => (acc[src] = pos, acc), []),
+      hint: 'Provjeri gdje svaki graf siječe os y i raste li.', steps: ['Uvrsti x = 0 i x = 1 u formulu i potraži te točke na grafu.'] };
+  };
+  const L = (m, b) => [`y = ${lin(m, b)}`, { t: 'lin', m, b }];
+  const Q = (a, h, k) => [`y = ${quad(a, -2 * a * h, a * h * h + k)}`, { t: 'quad', a, b: -2 * a * h, c: a * h * h + k }];
+  add('linearna', 'spoji', 'Spoji formulu i graf', 2, () => matchTask('linearna', [L(1, 2), L(-1, 2), L(2, -1), L(-2, -1), L(1, -3), L(0, 3), L(3, 0), L(-0.5, -2)]));
+  add('kvadratna', 'spoji', 'Spoji formulu i graf', 2, () => matchTask('kvadratna', [Q(1, 0, -3), Q(-1, 0, 3), Q(1, 2, 0), Q(1, -2, 0), Q(-1, 2, 1), Q(1, -1, -2), Q(-1, -2, 2)]));
+  add('pojam', 'spoji', 'Spoji formulu i graf', 2, () => matchTask('pojam', [L(1, 1), Q(1, 0, -2), [`y = 2${sup('x')}`, { t: 'exp', base: 2 }], [`y = log${sub(2)} x`, { t: 'log', base: 2 }], L(-2, 0), Q(-1, 0, 2), [`y = (1/2)${sup('x')}`, { t: 'exp', base: 0.5 }]]));
+
+  /* ---------- provjera ---------- */
+  const parse = str => {
+    const s = String(str).trim().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/,/g, '.');
+    const one = '-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+    let m = s.match(new RegExp(`^(${one})$`));
+    if (m) return +m[1];
+    m = s.match(new RegExp(`^(${one})/(${one})$`));
+    if (m && +m[2] !== 0) return +m[1] / +m[2];
+    return NaN;
+  };
+  const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+
+  const check = (task, input) => {
+    switch (task.type) {
+      case 'num': {
+        const vals = input.map(parse);
+        if (vals.some(Number.isNaN)) return { invalid: true };
+        const want = task.answer.map(v => task.dec != null ? roundTo(v, task.dec) : v);
+        const raw = task.answer;
+        let order = want.map((_, i) => i);
+        if (task.unordered && want.length === 2) {
+          const score = o => o.filter((w, i) => Math.abs(vals[i] - raw[w]) < 0.11 || same(vals[i], want[w])).length;
+          if (score([1, 0]) > score([0, 1])) order = [1, 0];
+        }
+        const marks = vals.map((v, i) => same(v, want[order[i]]));
+        const ok = marks.every(Boolean);
+        const near = !ok && task.dec != null && vals.every((v, i) => marks[i] || Math.abs(v - raw[order[i]]) < 1.01 * 10 ** -task.dec);
+        return { ok, marks, near };
+      }
+      case 'choice': return { ok: input === task.correct };
+      case 'graphPoint': return { ok: input.x === task.x && input.y === task.y };
+      case 'graphLine': {
+        const [A, B] = input;
+        return { ok: A.x !== B.x && same(A.y, task.m * A.x + task.b) && same(B.y, task.m * B.x + task.b) };
+      }
+      case 'graphPara': {
+        const [T, P] = input;
+        return { ok: T.x === task.h && T.y === task.k && P.x !== T.x && same(P.y - T.y, task.a * (P.x - T.x) ** 2) };
+      }
+      case 'match': return { ok: task.pairs.every((v, i) => input[i] === v) };
+    }
+  };
+
+  const solutionText = task => {
+    if (task.type === 'num') return task.answer.map((v, i) => `${task.fields[i]} ${task.dec != null ? fixed(v, task.dec) : exact(v)}`.trim()).join(', &nbsp;');
+    if (task.type === 'choice') { const o = task.options[task.correct]; return o.html ? `${'abcd'[task.correct]}) ${o.html}` : `graf ${'abcd'[task.correct]})`; }
+    if (task.type === 'graphPoint') return `(${n(task.x)}, ${n(task.y)})`;
+    if (task.type === 'graphLine') return `pravac y = ${lin(task.m, task.b)}`;
+    if (task.type === 'graphPara') return `tjeme (${n(task.h)}, ${n(task.k)}), a = ${n(task.a)}`;
+    return task.pairs.map((r, i) => `${task.left[i]} → graf ${r + 1}`).join('; ');
+  };
+  const exact = v => {
+    if (Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-9) return n(v);
+    for (let d = 2; d <= 1000; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) return fr(Math.round(v * d), d);
+    return n(v);
+  };
+
+  return { G, check, parse, roundTo, fixed, n, lin, quad, evalCurve, solutionText, setRandom: f => { rand = f; }, pick, shuffle, ri };
+})();
+if (typeof module !== 'undefined') module.exports = FX;
+</script>
+<script>
+/* Učionica: objašnjenja od nule, s crvenim brojevima koji se povlače. */
+const LESSONS = (() => {
+  const n = v => FX.n(Math.round(v * 100) / 100);
+  const p = v => v < 0 ? `(${n(v)})` : n(v);
+  const range = (from, to, step = 1) => { const a = []; for (let i = 0; from + i * step <= to + 1e-9; i++) a.push(Math.round((from + i * step) * 100) / 100); return a; };
+  const P = (def, vals) => ({ def, vals });
+  const approx = v => Math.abs(v * 100 - Math.round(v * 100)) > 1e-7 ? '≈' : '=';
+  const lin = (a, b) => ({ t: 'lin', m: a, b });
+  const vq = (a, h, k) => ({ t: 'quad', a, b: -2 * a * h, c: a * h * h + k });
+
+  return [
+  { id: 'pocetak', topic: 'pojam', name: 'Što je funkcija', about: 'Stroj koji od jednog broja napravi drugi', steps: [
+    { title: 'Funkcija je kao stroj',
+      text: `<p>Ubaciš broj, stroj po <b>uvijek istom pravilu</b> napravi novi broj.</p><p>Broj koji ubacuješ zovemo <b>x</b>. Broj koji izađe zovemo <b>y</b> ili <b>f(x)</b> (čitaj: „ef od iks").</p><p>Povuci crveni broj lijevo ili desno i gledaj što izlazi.</p>`,
+      params: { x: P(3, range(-6, 6)) }, formula: 'f({x}) = 2 · {x} + 1',
+      live: v => `<div class="machine"><span><small>ulaz x</small>${n(v.x)}</span><i></i><span class="box">pomnoži s 2,<br>pa dodaj 1</span><i></i><span><small>izlaz f(x)</small>${n(2 * v.x + 1)}</span></div>` },
+    { title: 'Jedan ulaz, jedan izlaz',
+      text: `<p>Glavno pravilo: za isti <b>x</b> stroj uvijek daje <b>točno jedan y</b>.</p><p>Dva različita x smiju dati isti y. Ali jedan x ne smije dati dva različita y.</p><p>Primjer: kod f(x) = x² i za 2 i za −2 izlazi 4. To je dopušteno.</p>`,
+      params: { x: P(2, range(-5, 5)) }, formula: 'f({x}) = {x}²',
+      live: v => `f(${n(v.x)}) = ${p(v.x)} · ${p(v.x)} = <b>${n(v.x * v.x)}</b>`,
+      check: { q: 'Koji skup parova NIJE funkcija?', options: ['(1, 5), (2, 5), (3, 5)', '(1, 2), (1, 7), (3, 4)', '(1, 2), (2, 4), (3, 6)'], correct: 1, why: 'Broj 1 tu ima dva izlaza, i 2 i 7.' } },
+    { title: 'Koordinatni sustav',
+      text: `<p>Par (x, y) crtamo kao točku. <b>x</b> kaže koliko ideš lijevo ili desno od sredine, a <b>y</b> koliko gore ili dolje.</p><p>Prvo uvijek ide x, onda y. Pomiči oba crvena broja.</p>`,
+      params: { x: P(3, range(-8, 8)), y: P(2, range(-8, 8)) }, formula: 'T({x}, {y})', range: 9,
+      spec: v => ({ points: [{ x: v.x, y: v.y, label: 'T' }], guides: [[v.x, 0, v.x, v.y], [0, v.y, v.x, v.y]] }),
+      live: v => `Od sredine ${v.x === 0 ? 'ne ideš ni lijevo ni desno' : n(Math.abs(v.x)) + (v.x > 0 ? ' udesno' : ' ulijevo')}, zatim ${v.y === 0 ? 'ni gore ni dolje' : n(Math.abs(v.y)) + (v.y > 0 ? ' prema gore' : ' prema dolje')}.` },
+    { title: 'Graf je puno točaka',
+      text: `<p>Ako za svaki x izračunaš y i nacrtaš točku, dobiješ <b>graf funkcije</b>.</p><p>Pomiči x i gledaj kako točka putuje po grafu funkcije f(x) = x + 2.</p>`,
+      params: { x: P(1, range(-7, 5)) }, formula: 'f({x}) = {x} + 2', range: 8,
+      spec: v => ({ curves: [lin(1, 2)], points: [{ x: v.x, y: v.x + 2, label: 'T' }], guides: [[v.x, 0, v.x, v.x + 2], [0, v.x + 2, v.x, v.x + 2]] }),
+      live: v => `x = ${n(v.x)} daje y = ${n(v.x + 2)}, pa je na grafu točka (${n(v.x)}, ${n(v.x + 2)}).`,
+      check: { q: 'Koliko je f(4) ako je f(x) = x + 2?', options: ['4', '6', '8'], correct: 1, why: 'Umjesto x uvrstimo 4: 4 + 2 = 6.' } },
+    { title: 'Domena: što smiješ ubaciti',
+      text: `<p><b>Domena</b> su svi brojevi koje smiješ ubaciti u funkciju.</p><p>Dvije zabrane: <b>ne smiješ dijeliti s nulom</b> i <b>ne smiješ vaditi drugi korijen iz negativnog broja</b>.</p><p>Na grafu 1/(x − a) vidiš rupu točno tamo gdje bi nazivnik bio nula.</p>`,
+      params: { a: P(2, range(-5, 5)) }, formula: 'f(x) = 1 / (x − {a})', range: 8,
+      spec: v => ({ curves: [{ t: 'rec', a: v.a }], guides: [[v.a, -8, v.a, 8]] }),
+      live: v => `Nazivnik je nula za x = ${n(v.a)}. Zato <b>x ≠ ${n(v.a)}</b>.` },
+    { title: 'Domena korijena',
+      text: `<p>Pod korijenom mora biti nula ili pozitivan broj.</p><p>Zato graf √(x − a) počinje tek od broja a i ide udesno.</p>`,
+      params: { a: P(-3, range(-6, 5)) }, formula: 'f(x) = √(x − {a})', range: 8,
+      spec: v => ({ curves: [{ t: 'sqrt', a: v.a }], points: [{ x: v.a, y: 0, label: 'P' }] }),
+      live: v => `x − ${p(v.a)} ≥ 0, dakle <b>x ≥ ${n(v.a)}</b>.`,
+      check: { q: 'Koja je domena funkcije √(x − 5)?', options: ['x ≥ 5', 'x ≤ 5', 'x ≠ 5'], correct: 0, why: 'x − 5 mora biti barem 0, pa je x barem 5.' } }
+  ] },
+
+  { id: 'linearna', topic: 'linearna', name: 'Linearna funkcija', about: 'Ravna crta: f(x) = ax + b', steps: [
+    { title: 'Linearna funkcija je ravna crta',
+      text: `<p>Oblik je <b>f(x) = a·x + b</b>. Graf je uvijek <b>pravac</b>.</p><p>Broj <b>b</b> govori gdje pravac siječe os y. Povuci ga i gledaj kako se pravac diže i spušta.</p>`,
+      params: { b: P(2, range(-7, 7)) }, formula: 'f(x) = 1 · x + {b}', range: 9,
+      spec: v => ({ curves: [lin(1, v.b)], points: [{ x: 0, y: v.b, label: 'B' }] }),
+      live: v => `Za x = 0 dobiješ f(0) = ${n(v.b)}. Pravac prolazi točkom (0, ${n(v.b)}).` },
+    { title: 'Broj a je nagib',
+      text: `<p><b>a</b> se zove koeficijent smjera. Kaže koliko se y promijeni kad se x poveća za 1.</p><p>Zeleni trokutić to pokazuje: 1 udesno, pa a gore (ili dolje).</p>`,
+      params: { a: P(2, range(-4, 4, .5)) }, formula: 'f(x) = {a} · x + 1', range: 8,
+      spec: v => ({ curves: [lin(v.a, 1)], points: [{ x: 0, y: 1 }, { x: 1, y: 1 + v.a }], guides: [[0, 1, 1, 1], [1, 1, 1, 1 + v.a]] }),
+      live: v => v.a > 0 ? `a = ${n(v.a)} je pozitivan, pa pravac <b>raste</b> (ide uzbrdo).` : v.a < 0 ? `a = ${n(v.a)} je negativan, pa pravac <b>pada</b> (ide nizbrdo).` : `a = 0, pravac je <b>vodoravan</b>. Funkcija je konstantna.`,
+      check: { q: 'Koja funkcija pada?', options: ['f(x) = 3x − 2', 'f(x) = −2x + 5', 'f(x) = x'], correct: 1, why: 'Uz x stoji −2, a to je negativan broj.' } },
+    { title: 'Oba broja zajedno',
+      text: `<p>Sad mijenjaj i <b>a</b> i <b>b</b>. Pokušaj namjestiti pravac koji prolazi ishodištem, to jest točkom (0, 0).</p>`,
+      params: { a: P(1, range(-4, 4, .5)), b: P(3, range(-7, 7)) }, formula: 'f(x) = {a} · x + {b}', range: 9,
+      spec: v => ({ curves: [lin(v.a, v.b)], points: [{ x: 0, y: v.b }] }),
+      live: v => `Kraće zapisano: <b>f(x) = ${FX.lin(v.a, v.b)}</b>${v.b === 0 ? '<br>Pravac sada prolazi ishodištem.' : ''}` },
+    { title: 'Nultočka',
+      text: `<p><b>Nultočka</b> je x za koji je f(x) = 0. Na grafu je to mjesto gdje pravac siječe <b>os x</b>.</p><p>Računa se tako da riješiš jednadžbu a·x + b = 0.</p>`,
+      params: { a: P(2, [-4, -2, -1, 1, 2, 4]), b: P(-4, range(-8, 8)) }, formula: '{a} · x + {b} = 0', range: 9,
+      spec: v => ({ curves: [lin(v.a, v.b)], points: [{ x: -v.b / v.a, y: 0, label: 'N' }] }),
+      live: v => `${n(v.a)}x = ${n(-v.b)}<br>x = ${n(-v.b)} : ${p(v.a)} = <b>${n(-v.b / v.a)}</b>`,
+      check: { q: 'Koja je nultočka funkcije f(x) = 2x − 6?', options: ['x = −3', 'x = 3', 'x = 6'], correct: 1, why: '2x − 6 = 0, pa je 2x = 6 i x = 3.' } }
+  ] },
+
+  { id: 'kvadratna', topic: 'kvadratna', name: 'Kvadratna funkcija', about: 'Parabola, tjeme i nultočke', steps: [
+    { title: 'Kvadratna funkcija je parabola',
+      text: `<p>Ima <b>x²</b>: f(x) = ax² + bx + c, gdje a nije 0. Graf je krivulja koja se zove <b>parabola</b>.</p><p>Počni od najjednostavnije, f(x) = a·x², i mijenjaj <b>a</b>.</p>`,
+      params: { a: P(1, [-3, -2, -1, -.5, -.25, .25, .5, 1, 2, 3]) }, formula: 'f(x) = {a} · x²', range: 8,
+      spec: v => ({ curves: [vq(v.a, 0, 0)] }),
+      live: v => `${v.a > 0 ? 'a je pozitivan: parabola je otvorena <b>prema gore</b> (kao osmijeh).' : 'a je negativan: parabola je otvorena <b>prema dolje</b>.'}<br>${Math.abs(v.a) > 1 ? 'Veliki a čini je uskom.' : Math.abs(v.a) < 1 ? 'Mali a čini je širokom.' : ''}` },
+    { title: 'Tjeme: vrh parabole',
+      text: `<p><b>Tjeme</b> je najniža točka (ako je otvor gore) ili najviša (ako je dolje).</p><p>U obliku a(x − h)² + k tjeme se odmah vidi: <b>T(h, k)</b>. h pomiče lijevo i desno, k gore i dolje.</p>`,
+      params: { a: P(1, [-2, -1, -.5, .5, 1, 2]), h: P(2, range(-5, 5)), k: P(-3, range(-6, 6)) }, formula: 'f(x) = {a} · (x − {h})² + {k}', range: 8,
+      spec: v => ({ curves: [vq(v.a, v.h, v.k)], points: [{ x: v.h, y: v.k, label: 'T' }] }),
+      live: v => `${v.a > 0 ? 'Najmanja' : 'Najveća'} vrijednost funkcije je <b>${n(v.k)}</b> i postiže se za x = ${n(v.h)}.`,
+      check: { q: 'Gdje je tjeme parabole (x − 4)² + 1?', options: ['(−4, 1)', '(4, 1)', '(1, 4)'], correct: 1, why: 'Zagrada je nula za x = 4, a tada ostaje 1.' } },
+    { title: 'Opći oblik: a, b, c',
+      text: `<p>U zadacima najčešće dobiješ <b>ax² + bx + c</b>. Broj <b>c</b> je mjesto gdje parabola siječe os y.</p><p>Tjeme računaš ovako: x₀ = −b / 2a, pa y₀ = f(x₀).</p>`,
+      params: { a: P(1, [-2, -1, -.5, .5, 1, 2]), b: P(-2, range(-6, 6)), c: P(-3, range(-7, 7)) }, formula: 'f(x) = {a}x² + {b}x + {c}', range: 9,
+      spec: v => ({ curves: [{ t: 'quad', a: v.a, b: v.b, c: v.c }], points: [{ x: -v.b / (2 * v.a), y: v.c - v.b * v.b / (4 * v.a), label: 'T' }, { x: 0, y: v.c }] }),
+      live: v => { const x = -v.b / (2 * v.a), y = v.c - v.b * v.b / (4 * v.a); return `x₀ = ${n(-v.b)} : ${p(2 * v.a)} ${approx(x)} <b>${n(x)}</b><br>y₀ = f(x₀) ${approx(y)} <b>${n(y)}</b>`; } },
+    { title: 'Nultočke i diskriminanta',
+      text: `<p><b>Nultočke</b> su mjesta gdje parabola siječe os x. Koliko ih ima, otkriva <b>diskriminanta D = b² − 4ac</b>.</p><p>Povlači c i gledaj kako dvije nultočke postanu jedna, a onda nestanu.</p>`,
+      params: { b: P(-4, range(-6, 6)), c: P(3, range(-6, 9)) }, formula: 'f(x) = x² + {b}x + {c}', range: 9,
+      spec: v => { const D = v.b * v.b - 4 * v.c, pts = D < 0 ? [] : (D === 0 ? [-v.b / 2] : [(-v.b - Math.sqrt(D)) / 2, (-v.b + Math.sqrt(D)) / 2]).map(x => ({ x, y: 0 })); return { curves: [{ t: 'quad', a: 1, b: v.b, c: v.c }], points: pts }; },
+      live: v => { const D = v.b * v.b - 4 * v.c; let s = `D = ${p(v.b)}² − 4 · 1 · ${p(v.c)} = <b>${n(D)}</b><br>`; if (D < 0) return s + 'D < 0: <b>nema</b> realnih nultočaka.'; if (D === 0) return s + `D = 0: <b>jedna</b> (dvostruka) nultočka, x = ${n(-v.b / 2)}.`; const x1 = (-v.b - Math.sqrt(D)) / 2, x2 = (-v.b + Math.sqrt(D)) / 2; return s + `D > 0: <b>dvije</b> nultočke.<br>x = (${n(-v.b)} ± √${n(D)}) / 2<br>x₁ ${approx(x1)} ${n(x1)}, x₂ ${approx(x2)} ${n(x2)}`; },
+      check: { q: 'Ako je D = −7, koliko realnih nultočaka ima funkcija?', options: ['Nijednu', 'Jednu', 'Dvije'], correct: 0, why: 'Iz negativnog broja ne možemo izvaditi realni korijen.' } }
+  ] },
+
+  { id: 'eksponencijalna', topic: 'eksponencijalna', name: 'Eksponencijalna funkcija', about: 'Rast koji sve više ubrzava', steps: [
+    { title: 'Potencije ukratko',
+      text: `<p>2³ znači 2 · 2 · 2 = 8. Donji broj je <b>baza</b>, gornji je <b>eksponent</b>.</p><p>Dogovor: a⁰ = 1, a negativan eksponent daje razlomak, na primjer 2⁻¹ = 1/2.</p>`,
+      params: { x: P(3, range(-3, 6)) }, formula: '2 na potenciju {x}',
+      live: v => v.x > 0 ? `${Array(v.x).fill('2').join(' · ')} = <b>${2 ** v.x}</b>` : v.x === 0 ? '2⁰ = <b>1</b>' : `1 / (${Array(-v.x).fill('2').join(' · ')}) = <b>1/${2 ** -v.x}</b>` },
+    { title: 'x je sada u eksponentu',
+      text: `<p><b>f(x) = aˣ</b>. Baza a je pozitivna i nije 1.</p><p>Mijenjaj bazu. Uoči da graf uvijek prolazi točkom (0, 1) i nikad ne dodiruje os x.</p>`,
+      params: { a: P(2, [.2, .3, .5, .7, 1.5, 2, 3, 4]) }, formula: 'f(x) = {a} na potenciju x', range: 8,
+      spec: v => ({ curves: [{ t: 'exp', base: v.a }], points: [{ x: 0, y: 1 }, { x: 1, y: v.a, label: 'T' }] }),
+      live: v => v.a > 1 ? `Baza je veća od 1: funkcija <b>raste</b>.` : `Baza je između 0 i 1: funkcija <b>pada</b>.`,
+      check: { q: 'Koja funkcija pada?', options: ['3ˣ', '(1/3)ˣ', '1,5ˣ'], correct: 1, why: '1/3 je između 0 i 1.' } },
+    { title: 'Zašto je to tako brzo',
+      text: `<p>Zamisli objavu koju svaki sat vidi sve više ljudi. Krene od 100, i svaki sat se množi istim brojem.</p><p>Formula je N(t) = N₀ · faktorᵗ. Rast od 50 % znači faktor 1,5.</p>`,
+      params: { q: P(2, [1.1, 1.2, 1.5, 2, 3]), t: P(5, range(0, 12)) }, formula: 'N = 100 · {q} na potenciju {t}',
+      live: v => { const N = 100 * v.q ** v.t, max = 100 * v.q ** 12; return `Nakon ${n(v.t)} h: <b>${Math.round(N).toLocaleString('hr-HR')}</b> pregleda<div class="bars">${range(0, 12).map(i => `<i class="${i <= v.t ? 'on' : ''}" style="height:${Math.max(2, 100 * 100 * v.q ** i / max)}%"></i>`).join('')}</div>`; } },
+    { title: 'Jednadžba: ista baza',
+      text: `<p>Kako riješiti 2ˣ = 8? Zapiši 8 kao 2³. Kad su <b>baze jednake</b>, jednaki su i <b>eksponenti</b>: x = 3.</p><p>Na grafu je rješenje mjesto gdje krivulja dosegne visinu s desne strane.</p>`,
+      params: { k: P(3, range(-2, 3)) }, formula: '2 na potenciju x = 2 na potenciju {k}', range: 9,
+      spec: v => ({ curves: [{ t: 'exp', base: 2 }, lin(0, 2 ** v.k)], points: [{ x: v.k, y: 2 ** v.k, label: 'R' }] }),
+      live: v => `2ˣ = ${v.k < 0 ? '1/' + 2 ** -v.k : 2 ** v.k}, pa je <b>x = ${n(v.k)}</b>.`,
+      check: { q: 'Riješi 3ˣ = 81.', options: ['x = 3', 'x = 4', 'x = 27'], correct: 1, why: '81 = 3⁴.' } }
+  ] },
+
+  { id: 'logaritamska', topic: 'logaritamska', name: 'Logaritamska funkcija', about: 'Obrnuto od potenciranja', steps: [
+    { title: 'Logaritam je pitanje',
+      text: `<p><b>log₂ 8</b> pita: „na koju potenciju moram dići 2 da dobijem 8?" Odgovor je 3, jer je 2³ = 8.</p><p>Općenito: logₐ x = y znači isto što i aʸ = x.</p>`,
+      params: { k: P(3, range(-2, 6)) }, formula: 'log₂ (2 na potenciju {k}) = ?',
+      live: v => { const N = v.k < 0 ? '1/' + 2 ** -v.k : 2 ** v.k; return `log₂ ${N} = <b>${n(v.k)}</b>, jer je 2 na potenciju ${n(v.k)} jednako ${N}.`; },
+      check: { q: 'Koliko je log₅ 25?', options: ['5', '2', '20'], correct: 1, why: '5² = 25.' } },
+    { title: 'Graf logaritma',
+      text: `<p>f(x) = logₐ x. Smiješ ubaciti samo <b>x veći od 0</b>. Graf uvijek prolazi točkom <b>(1, 0)</b>.</p><p>Mijenjaj bazu.</p>`,
+      params: { a: P(2, [.25, .5, 1.5, 2, 3, 4]) }, formula: 'f(x) = log x po bazi {a}', range: 8,
+      spec: v => ({ curves: [{ t: 'log', base: v.a }], points: [{ x: 1, y: 0 }, { x: v.a, y: 1, label: 'T' }] }),
+      live: v => v.a > 1 ? 'Baza veća od 1: funkcija <b>raste</b>.' : 'Baza između 0 i 1: funkcija <b>pada</b>.' },
+    { title: 'Zrcalna slika eksponencijalne',
+      text: `<p>Plava je aˣ, crvena logₐ x. Jedna poništava drugu, pa su grafovi <b>zrcalni</b> preko isprekidanog pravca y = x.</p>`,
+      params: { a: P(2, [1.5, 2, 3, 4]) }, formula: 'baza = {a}', range: 8,
+      spec: v => ({ curves: [{ t: 'exp', base: v.a }, { t: 'log', base: v.a }], points: [{ x: 1, y: v.a }, { x: v.a, y: 1 }], guides: [[-8, -8, 8, 8]] }),
+      live: v => `Točka (1, ${n(v.a)}) na plavoj zrcali se u točku (${n(v.a)}, 1) na crvenoj.` },
+    { title: 'Pravila za računanje',
+      text: `<p>Zbroj logaritama iste baze je logaritam <b>umnoška</b>. Razlika je logaritam <b>kvocijenta</b>.</p><p>log(xy) = log x + log y<br>log(x : y) = log x − log y<br>log xⁿ = n · log x</p>`,
+      params: { m: P(2, range(0, 5)), k: P(3, range(0, 5)) }, formula: 'log₂ (2 na {m}) + log₂ (2 na {k})',
+      live: v => `${n(v.m)} + ${n(v.k)} = <b>${n(v.m + v.k)}</b><br>Isto dobiješ i ovako: log₂ (${2 ** v.m} · ${2 ** v.k}) = log₂ ${2 ** (v.m + v.k)} = ${n(v.m + v.k)}`,
+      check: { q: 'Koliko je log₆ 4 + log₆ 9?', options: ['13', '2', '36'], correct: 1, why: 'log₆ (4 · 9) = log₆ 36 = 2.' } }
+  ] },
+
+  { id: 'zaokruzivanje', topic: 'zaokruzivanje', name: 'Zaokruživanje', about: 'Kako se pravilno skraćuju decimale', steps: [
+    { title: 'Gledaj sljedeću znamenku',
+      text: `<p>Odluči koliko decimala zadržavaš. Zatim pogledaj <b>prvu znamenku koju bacaš</b>.</p><p>Ako je 0, 1, 2, 3 ili 4, ostaje isto. Ako je 5, 6, 7, 8 ili 9, zadnju zadržanu povećaj za 1.</p>`,
+      params: { d: P(2, range(0, 3)) }, formula: '3,14159 na {d} decimala',
+      live: v => { const s = '3,14159', cut = v.d ? 2 + v.d : 1, next = s.replace(',', '')[v.d + 1]; return `<span class="digits"><b>${s.slice(0, cut)}</b><s>${s.slice(cut)}</s></span><br>Prva odbačena znamenka je ${next}, pa ${+next >= 5 ? '<b>povećavamo</b>' : 'ostaje <b>isto</b>'}.<br>Rezultat: <b>${FX.fixed(3.14159, v.d)}</b>`; } },
+    { title: 'Probaj sa zadnjom znamenkom',
+      text: `<p>Mijenjaj treću decimalu i gledaj kada rezultat „skoči". Zaokružujemo na dvije decimale.</p>`,
+      params: { z: P(4, range(0, 9)) }, formula: '2,37{z} na dvije decimale',
+      live: v => `2,37${n(v.z)} ≈ <b>${v.z >= 5 ? '2,38' : '2,37'}</b>`,
+      check: { q: 'Zaokruži 7,2951 na dvije decimale.', options: ['7,29', '7,30', '7,3'], correct: 1, why: 'Treća decimala je 5, pa 29 postaje 30. Nulu pišemo jer se traže dvije decimale.' } }
+  ] }
+  ];
+})();
+</script>
+<script>
+/* Sučelje, grafovi, zvuk i igra. */
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const btn = (html, cls, fn) => { const b = h('button', 'btn ' + (cls || ''), html); b.type = 'button'; if (fn) b.onclick = fn; return b; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const TOPICS = [
+  { id: 'pojam', name: 'Pojam funkcije', sub: 'vrijednost, domena, kompozicija, inverz', f: 'f(x)' },
+  { id: 'linearna', name: 'Linearna funkcija', sub: 'nultočka, smjer, grafovi, zadaci riječima', f: 'ax + b' },
+  { id: 'kvadratna', name: 'Kvadratna funkcija', sub: 'nultočke, tjeme, parabola, nejednadžbe', f: 'ax²+bx+c' },
+  { id: 'eksponencijalna', name: 'Eksponencijalna funkcija', sub: 'jednadžbe, rast i pad, primjene', f: 'aˣ' },
+  { id: 'logaritamska', name: 'Logaritamska funkcija', sub: 'logaritmi, svojstva, domena', f: 'logₐx' },
+  { id: 'zaokruzivanje', name: 'Zaokruživanje', sub: 'decimale, korijeni, razlomci', f: '≈ 3,14' }
+];
+const RANKS = ['Početnik', 'Računar', 'Crtač grafova', 'Lovac na nultočke', 'Krotitelj parabola', 'Majstor baza', 'Gospodar logaritama', 'Legenda funkcija'];
+
+/* ---------- spremanje ---------- */
+const KEY = 'funkcije-v1';
+const fresh = () => ({ xp: 0, total: 0, right: 0, best: 0, blitz: 0, exam: 0, sound: true, theme: '', topics: {}, badges: [], wrong: [], draws: 0, learn: {}, checks: [] });
+let S = fresh();
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let streak = 0;
+
+/* ---------- zvuk (sintetiziran, bez datoteka) ---------- */
+let ac = null, master = null;
+const audio = () => {
+  if (!S.sound) return null;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createDynamicsCompressor(); master.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) { return null; }
+  return ac;
+};
+const tone = (freq, dur = .12, o = {}) => {
+  const c = audio(); if (!c) return;
+  const t = c.currentTime + (o.at || 0), osc = c.createOscillator(), g = c.createGain();
+  osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(freq, t);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(o.vol || .14, t + .006);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + dur + .02);
+};
+const noise = (dur = .2, o = {}) => {
+  const c = audio(); if (!c) return;
+  const len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + (o.at || 0);
+  s.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(o.freq || 1800, t);
+  if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+  g.gain.value = o.vol || .12; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+};
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const note = i => 392 * Math.pow(2, PENTA[Math.min(i, PENTA.length - 1)] / 12);
+const sfx = {
+  click: () => { tone(520, .05, { type: 'triangle', to: 300, vol: .12 }); noise(.025, { freq: 3200, vol: .06 }); },
+  hover: () => tone(1500, .025, { vol: .018 }),
+  type: () => tone(700 + Math.random() * 250, .035, { type: 'triangle', vol: .06 }),
+  select: () => { tone(660, .07, { type: 'triangle' }); noise(.16, { freq: 900, to: 3000, vol: .09 }); },
+  snap: v => tone(440 + v * 22, .045, { type: 'square', vol: .035 }),
+  slide: v => tone(300 + v * 28, .05, { type: 'triangle', vol: .06 }),
+  good: s => {
+    const i = Math.min(s - 1, 7);
+    [0, 2, 4].forEach((k, j) => tone(note(i + k), .22, { at: j * .065, type: 'triangle', vol: .16 }));
+    tone(note(i + 4) * 2, .35, { at: .2, vol: .07 }); noise(.2, { at: .16, freq: 7000, vol: .05 });
+  },
+  bad: () => { tone(196, .2, { type: 'sawtooth', to: 130, vol: .09 }); tone(139, .3, { at: .12, type: 'sawtooth', to: 90, vol: .09 }); },
+  near: () => { tone(440, .1); tone(440, .1, { at: .14 }); },
+  fanfare: () => { [0, 2, 4, 5, 7].forEach((k, j) => tone(note(k + 2), .3, { at: j * .09, type: 'square', vol: .07 })); [2, 4, 6].forEach(k => tone(note(k + 3), .8, { at: .5, type: 'triangle', vol: .1 })); noise(.6, { at: .45, freq: 5000, vol: .07 }); },
+  coin: () => { tone(988, .08, { type: 'square', vol: .06 }); tone(1319, .3, { at: .08, type: 'square', vol: .06 }); },
+  tick: () => tone(1200, .03, { type: 'square', vol: .05 }),
+  whoosh: () => noise(.22, { freq: 500, to: 2600, vol: .07 }),
+  end: () => [7, 4, 2, 0].forEach((k, j) => tone(note(k), .3, { at: j * .14, type: 'triangle' }))
+};
+document.addEventListener('pointerover', e => { const b = e.target.closest('.btn'); if (b && !b.contains(e.relatedTarget) && ac) sfx.hover(); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.classList.contains('opt')) sfx.click(); }, true);
+
+/* ---------- efekti ---------- */
+const fxC = $('#fx'), fx = fxC.getContext('2d');
+let parts = [], raf = 0;
+const burst = (x, y, amount = 40) => {
+  if (reduced) return;
+  fxC.width = innerWidth; fxC.height = innerHeight;
+  const cols = [css('--blue'), css('--mark'), css('--green'), css('--red')];
+  const sym = ['x', 'y', '+', '−', 'π', '√', '=', '²'];
+  for (let i = 0; i < amount; i++) {
+    const a = Math.random() * 6.283, v = 3 + Math.random() * 8;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, life: 1, c: FX.pick(cols), s: Math.random() < .35 ? FX.pick(sym) : '', size: 6 + Math.random() * 8, rot: Math.random() * 6 });
+  }
+  if (parts.length > 350) parts = parts.slice(-350);
+  if (!raf) loop();
+};
+const loop = () => {
+  fx.clearRect(0, 0, fxC.width, fxC.height);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .32; p.vx *= .985; p.rot += p.vx * .03; p.life -= .016;
+    fx.save(); fx.globalAlpha = Math.max(0, p.life); fx.fillStyle = p.c; fx.translate(p.x, p.y); fx.rotate(p.rot);
+    if (p.s) { fx.font = `700 ${p.size + 12}px monospace`; fx.fillText(p.s, 0, 0); } else fx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    fx.restore();
+  }
+  raf = parts.length ? requestAnimationFrame(loop) : 0;
+};
+const floatText = (text, el) => {
+  const r = el.getBoundingClientRect(), f = h('div', 'float', text);
+  f.style.left = (r.left + r.width / 2 - 30) + 'px'; f.style.top = (r.top) + 'px';
+  document.body.append(f); setTimeout(() => f.remove(), 1000);
+};
+const toast = text => { const t = h('div', 'toast', text); $('#toasts').append(t); setTimeout(() => t.remove(), 3600); };
+
+/* ---------- grafovi ---------- */
+function drawGraph(cv, spec, o = {}) {
+  const size = cv.clientWidth || o.size || 220, dpr = window.devicePixelRatio || 1;
+  cv.width = size * dpr; cv.height = size * dpr;
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const R = spec.range || 10, W = size, sx = x => (x + R) / (2 * R) * W, sy = y => (R - y) / (2 * R) * W;
+  const ink = css('--ink'), grid = css('--grid'), blue = css('--blue'), red = css('--red'), green = css('--green'), soft = css('--soft');
+  c.clearRect(0, 0, W, W);
+  c.lineWidth = 1; c.strokeStyle = grid;
+  for (let i = -R; i <= R; i++) { c.beginPath(); c.moveTo(sx(i), 0); c.lineTo(sx(i), W); c.moveTo(0, sy(i)); c.lineTo(W, sy(i)); c.stroke(); }
+  c.strokeStyle = ink; c.lineWidth = 1.5; c.beginPath();
+  c.moveTo(0, sy(0)); c.lineTo(W, sy(0)); c.moveTo(sx(0), 0); c.lineTo(sx(0), W);
+  c.moveTo(W - 7, sy(0) - 4); c.lineTo(W, sy(0)); c.lineTo(W - 7, sy(0) + 4);
+  c.moveTo(sx(0) - 4, 7); c.lineTo(sx(0), 0); c.lineTo(sx(0) + 4, 7); c.stroke();
+  c.fillStyle = soft; c.font = `600 ${W < 260 ? 9 : 11}px monospace`;
+  const step = W < 260 ? 2 : (R > 8 && W < 380 ? 2 : 1);
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (let i = -R + 1; i < R; i++) if (i && i % step === 0) c.fillText(String(i).replace('-', '−'), sx(i), sy(0) + 3);
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let i = -R + 1; i < R; i++) if (i && i % step === 0) c.fillText(String(i).replace('-', '−'), sx(0) - 4, sy(i));
+  c.textAlign = 'left'; c.fillText('x', W - 12, sy(0) - 11); c.fillText('y', sx(0) + 8, 9);
+
+  const curve = (cu, color, prog = 1) => {
+    c.strokeStyle = color; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
+    let pen = false; const N = 600;
+    for (let i = 0; i <= N * prog; i++) {
+      let x = -R + 2 * R * i / N;
+      if (cu.t === 'log') x = R * Math.pow(i / N, 3) || 1e-7;   // gušće uz asimptotu
+      if (cu.t === 'sqrt') x = cu.a + (R - cu.a) * Math.pow(i / N, 2);
+      const y = FX.evalCurve(cu, x);
+      if (!isFinite(y) || Math.abs(y) > R * 3) { pen = false; continue; }
+      pen ? c.lineTo(sx(x), sy(y)) : c.moveTo(sx(x), sy(y)); pen = true;
+    }
+    c.stroke();
+  };
+  (spec.guides || []).forEach(([x1, y1, x2, y2]) => { c.strokeStyle = green; c.lineWidth = 2.5; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(sx(x1), sy(y1)); c.lineTo(sx(x2), sy(y2)); c.stroke(); c.setLineDash([]); });
+  const colors = [blue, red, green];
+  (spec.curves || []).forEach((cu, i) => curve(cu, colors[i % 3], o.prog == null ? 1 : o.prog));
+  (o.ghost || []).forEach(cu => { c.setLineDash([7, 6]); curve(cu, green); c.setLineDash([]); });
+  const dot = (p, color, label) => {
+    c.fillStyle = color; c.strokeStyle = css('--card'); c.lineWidth = 2.5; c.beginPath(); c.arc(sx(p.x), sy(p.y), label ? 9 : 6, 0, 7); c.fill(); c.stroke();
+    if (label) { c.fillStyle = ink; c.font = '700 13px monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(`${label}(${FX.n(Math.round(p.x * 100) / 100)}, ${FX.n(Math.round(p.y * 100) / 100)})`, Math.min(sx(p.x) + 10, W - 80), Math.max(sy(p.y) - 8, 16)); }
+  };
+  (spec.points || []).forEach(p => dot(p, ink, p.label));
+  (o.handles || []).forEach(p => dot(p, p.active ? red : ink, p.label));
+  return { toWorld: (px, py) => ({ x: px / W * 2 * R - R, y: R - py / W * 2 * R }), R };
+}
+/* Crtaj kad je platno u dokumentu (tek tada ima širinu). */
+const later = fn => requestAnimationFrame(() => fn());
+const graphCanvas = (spec, cls = 'graph', o) => { const cv = h('canvas', cls); cv.setAttribute('aria-label', 'Graf'); later(() => drawGraph(cv, spec, o)); return cv; };
+const animateGraph = (cv, spec, o = {}) => {
+  if (reduced) return later(() => drawGraph(cv, spec, o));
+  let t0;
+  const step = t => { if (!cv.isConnected) return; t0 = t0 || t; const k = Math.min(1, (t - t0) / 700); drawGraph(cv, spec, Object.assign({}, o, { prog: k })); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+
+/* Interaktivna mreža: povlačenje točaka mišem, prstom ili strelicama. */
+function interactive(task, onChange) {
+  const cv = h('canvas', 'graph live'); cv.tabIndex = 0;
+  cv.setAttribute('aria-label', 'Koordinatna mreža. Strelice pomiču točku, razmaknica bira drugu točku.');
+  const range = task.type === 'graphLine' ? 10 : 8, snap = task.type === 'graphPoint' ? .5 : 1;
+  let pts = task.type === 'graphLine' ? [{ x: -4, y: 6, label: 'A' }, { x: 5, y: 6, label: 'B' }]
+    : task.type === 'graphPara' ? [{ x: -6, y: -6, label: 'T' }, { x: -4, y: -6, label: 'P' }] : [];
+  let active = 0, drag = false, locked = false, api, ghost = [];
+  const curves = () => {
+    if (pts.length < 2) return [];
+    const [A, B] = pts;
+    if (task.type === 'graphLine') { if (A.x === B.x) return []; const m = (B.y - A.y) / (B.x - A.x); return [{ t: 'lin', m, b: A.y - m * A.x }]; }
+    if (A.x === B.x) return [];
+    const a = (B.y - A.y) / (B.x - A.x) ** 2;
+    return [{ t: 'quad', a, b: -2 * a * A.x, c: a * A.x * A.x + A.y }];
+  };
+  const draw = () => { api = drawGraph(cv, { range, curves: curves() }, { handles: pts.map((p, i) => Object.assign({ active: i === active, label: p.label || 'T' }, p)), ghost }); };
+  const clamp = v => Math.max(-range, Math.min(range, Math.round(v / snap) * snap)) + 0;
+  const move = (x, y) => {
+    const nx = clamp(x), ny = clamp(y);
+    if (!pts[active]) pts[active] = { x: nx, y: ny };
+    else if (pts[active].x === nx && pts[active].y === ny) return;
+    else Object.assign(pts[active], { x: nx, y: ny });
+    sfx.snap(nx + ny); draw(); onChange();
+  };
+  const world = e => { if (!api) draw(); const r = cv.getBoundingClientRect(); return api.toWorld((e.clientX - r.left - cv.clientLeft) * cv.clientWidth / (r.width - 2 * cv.clientLeft), (e.clientY - r.top - cv.clientTop) * cv.clientHeight / (r.height - 2 * cv.clientTop)); };
+  cv.onpointerdown = e => {
+    if (locked) return; e.preventDefault(); const w = world(e);
+    if (pts.length === 2) active = Math.hypot(pts[0].x - w.x, pts[0].y - w.y) <= Math.hypot(pts[1].x - w.x, pts[1].y - w.y) ? 0 : 1;
+    drag = true; cv.setPointerCapture(e.pointerId); move(w.x, w.y); draw();
+  };
+  cv.onpointermove = e => { if (drag && !locked) { const w = world(e); move(w.x, w.y); } };
+  cv.onpointerup = cv.onpointercancel = () => drag = false;
+  cv.onkeydown = e => {
+    if (locked) return;
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (d) { e.preventDefault(); const p = pts[active] || { x: 0, y: 0 }; move(p.x + d[0] * snap, p.y + d[1] * snap); }
+    else if (e.key === ' ' && pts.length === 2) { e.preventDefault(); active = 1 - active; draw(); sfx.tick(); }
+  };
+  later(draw);
+  return {
+    el: cv,
+    value: () => task.type === 'graphPoint' ? (pts[0] ? { x: pts[0].x, y: pts[0].y } : null) : pts.map(p => ({ x: p.x, y: p.y })),
+    lock: showSolution => { locked = true; cv.classList.remove('live'); if (showSolution && task.after) ghost = task.after.curves; if (showSolution && task.type === 'graphPoint') pts.push({ x: task.x, y: task.y, label: 'Točno' }); draw(); }
+  };
+}
+
+/* ---------- prikaz jednog zadatka ---------- */
+/* Vraća { el, ready(), value(), reveal(result), focus() } */
+function taskView(task, submit) {
+  const el = h('div'); el.append(h('div', 'q', task.q));
+  let value, reveal, focus = () => {}, done = false, key = () => {};
+  if (task.graph) el.append(graphCanvas(task.graph));
+  if (task.type === 'num') {
+    const fields = h('div', 'fields'), inputs = task.fields.map((label, i) => {
+      const f = h('label', 'field', `<span>${label}</span>`), inp = h('input');
+      inp.id = 'ans' + i; inp.autocomplete = 'off'; inp.inputMode = 'text'; inp.setAttribute('aria-label', label || 'Odgovor'); inp.placeholder = '?';
+      inp.addEventListener('input', () => sfx.type()); f.append(inp); fields.append(f); return inp;
+    });
+    let last = inputs[0];
+    inputs.forEach(i => i.addEventListener('focus', () => last = i));
+    const keys = h('div', 'keys');
+    ['−', ',', '/'].forEach(ch => { const b = btn(ch, 'small', () => { if (done) return; last.setRangeText(ch, last.selectionStart, last.selectionEnd, 'end'); last.focus(); }); b.onpointerdown = e => e.preventDefault(); keys.append(b); });
+    el.append(fields, keys);
+    value = () => inputs.map(i => i.value);
+    focus = () => inputs[0].focus({ preventScroll: true });
+    reveal = (res, show) => { done = true; inputs.forEach((i, k) => { i.readOnly = true; if (show) i.classList.add(res.marks && res.marks[k] ? 'good' : 'bad'); }); };
+    el.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || done || e.target.tagName !== 'INPUT') return;
+      e.preventDefault(); e.stopPropagation();
+      const empty = inputs.find(i => !i.value.trim()); empty ? empty.focus() : submit();
+    });
+  } else if (task.type === 'choice') {
+    let sel = null;
+    const wrap = h('div', 'opts');
+    const opts = task.options.map((o, i) => {
+      const b = btn('', 'opt');
+      b.innerHTML = `<span class="l">${'abcd'[i]})<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M31 7C18 0 3 9 5 23s18 20 28 13S43 12 27 7c-3-1-7-1-10 0"/></svg></span>`;
+      if (o.graph) b.append(graphCanvas(o.graph, '')); else b.append(h('span', 'm', o.html));
+      b.onclick = () => { if (done) return; sel = i; opts.forEach((x, j) => x.classList.toggle('sel', j === i)); sfx.select(); };
+      wrap.append(b); return b;
+    });
+    el.append(wrap);
+    value = () => sel;
+    key = k => { const i = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k); if (i >= 0 && opts[i] && !done) opts[i].click(); };
+    reveal = (res, show) => { done = true; if (!show) return; opts[task.correct].classList.add('good'); if (sel !== task.correct && sel != null) opts[sel].classList.add('bad'); };
+  } else if (task.type === 'match') {
+    const got = [null, null, null, null]; let cur = null;
+    const wrap = h('div', 'match'), a = h('div', 'col'), b = h('div', 'col g');
+    const paint = () => { L.forEach((x, i) => { x.classList.toggle('on', cur === i); x.querySelector('.tag').textContent = got[i] == null ? '' : '→ ' + (got[i] + 1); x.querySelector('.tag').hidden = got[i] == null; }); };
+    const L = task.left.map((html, i) => { const x = btn(`<span class="tag" hidden></span>${html}`, '', () => { if (done) return; cur = i; paint(); }); a.append(x); return x; });
+    task.right.forEach((spec, j) => {
+      const x = btn(`<span class="tag">${j + 1}</span>`, '', () => {
+        if (done) return; if (cur == null) { toast('Prvo klikni formulu.'); return; }
+        got.forEach((v, k) => { if (v === j) got[k] = null; }); got[cur] = j; sfx.select();
+        const next = got.indexOf(null); cur = next < 0 ? null : next; paint();
+      });
+      x.append(graphCanvas(spec, '')); b.append(x);
+    });
+    wrap.append(a, b); el.append(wrap);
+    value = () => got.includes(null) ? null : got;
+    reveal = (res, show) => { done = true; cur = null; paint(); if (show) L.forEach((x, i) => { x.style.borderColor = css(got[i] === task.pairs[i] ? '--green' : '--red'); x.style.borderWidth = '4px'; }); };
+  } else {
+    let touched = false;
+    const g = interactive(task, () => touched = true);
+    el.append(g.el);
+    value = () => touched ? g.value() : null;
+    focus = () => g.el.focus({ preventScroll: true });
+    reveal = (res, show) => { done = true; g.lock(show && !res.ok); };
+  }
+  return { el, value, reveal, focus, key, ready: () => { const v = value(); return task.type === 'num' ? v.every(s => s.trim()) : v != null; } };
+}
+
+/* ---------- napredak ---------- */
+const level = xp => Math.floor(Math.sqrt(xp / 60)) + 1;
+const floorXp = l => 60 * (l - 1) ** 2;
+const rank = l => RANKS[Math.min(RANKS.length - 1, Math.floor((l - 1) / 2))];
+const T = id => S.topics[id] || (S.topics[id] = { n: 0, ok: 0, m: 0 });
+const BADGES = [
+  ['prvi', 'Prva kvačica', 'Točno riješi prvi zadatak', () => S.right >= 1],
+  ['niz5', 'Zagrijan', '5 točnih zaredom', () => S.best >= 5],
+  ['niz10', 'Nezaustavljiv', '10 točnih zaredom', () => S.best >= 10],
+  ['niz25', 'Bez greške', '25 točnih zaredom', () => S.best >= 25],
+  ['r50', 'Pedesetka', '50 točnih zadataka', () => S.right >= 50],
+  ['r200', 'Dvjestotka', '200 točnih zadataka', () => S.right >= 200],
+  ['crtac', 'Crtač', '10 točnih zadataka na mreži', () => S.draws >= 10],
+  ['sve', 'Svestran', 'Točan zadatak iz svake cjeline', () => TOPICS.every(t => S.topics[t.id] && S.topics[t.id].ok)],
+  ['majstor', 'Majstor cjeline', '100 % vladanje jednom cjelinom', () => TOPICS.some(t => S.topics[t.id] && S.topics[t.id].m >= 100)],
+  ['blitz', 'Munja', '10 točnih u jednom blitzu', () => S.blitz >= 10],
+  ['odlican', 'Odličan', 'Ocjena 5 na probnom ispitu', () => S.exam >= 5],
+  ['lv10', 'Razina 10', 'Dosegni razinu 10', () => level(S.xp) >= 10]
+];
+const badgeCheck = () => BADGES.forEach(([id, name, , test]) => { if (!S.badges.includes(id) && test()) { S.badges.push(id); toast('Nova značka: ' + name); sfx.coin(); } });
+const header = () => {
+  const l = level(S.xp);
+  $('#lvl').textContent = `Razina ${l}: ${rank(l)}`;
+  $('#xpn').textContent = `${S.xp - floorXp(l)} / ${floorXp(l + 1) - floorXp(l)} XP`;
+  $('#xpbar').style.width = 100 * (S.xp - floorXp(l)) / (floorXp(l + 1) - floorXp(l)) + '%';
+  const s = $('#streak'); s.textContent = `Niz: ${streak}`; s.classList.toggle('hot', streak >= 5);
+  $('#snd').setAttribute('aria-pressed', S.sound);
+};
+const gain = amount => {
+  const before = level(S.xp); S.xp += amount;
+  if (level(S.xp) > before) { setTimeout(() => { sfx.fanfare(); burst(innerWidth / 2, innerHeight / 3, 140); toast(`Razina ${level(S.xp)}: ${rank(level(S.xp))}`); }, 350); }
+};
+const record = (gen, ok, task, hinted) => {
+  S.total++; const t = T(gen.topic); t.n++;
+  const id = gen.topic + '/' + gen.id;
+  if (ok) {
+    S.right++; t.ok++; streak++; S.best = Math.max(S.best, streak);
+    t.m = Math.min(100, t.m + (hinted ? 3 : 6));
+    if (task.type.startsWith('graph')) S.draws++;
+    S.wrong = S.wrong.filter(x => x !== id);
+  } else {
+    streak = 0; t.m = Math.max(0, t.m - 4);
+    if (!S.wrong.includes(id)) S.wrong.push(id);
+  }
+};
+
+/* ---------- biranje zadataka ---------- */
+const find = id => FX.G.find(g => g.topic + '/' + g.id === id);
+let lastId = '';
+const chooser = pool => {
+  let bag = [];
+  return () => {
+    if (!bag.length) bag = FX.shuffle(pool);
+    if (bag.length > 1 && bag[0].topic + bag[0].id === lastId) bag.push(bag.shift());
+    const g = bag.shift(); lastId = g.topic + g.id; return g;
+  };
+};
+/* Zadaci se prilagođavaju: teži se otključavaju kako raste vladanje cjelinom. */
+const adaptive = list => { const ok = list.filter(g => g.diff <= 1 + Math.floor(T(g.topic).m / 30)); return ok.length >= 3 ? ok : list; };
+
+/* ---------- ekrani ---------- */
+const app = $('#app');
+let cleanup = null, keyHandler = null;
+const show = node => {
+  if (cleanup) cleanup(); cleanup = null; keyHandler = null;
+  app.innerHTML = ''; app.append(node); header(); window.scrollTo(0, 0);
+};
+const backRow = (title) => { const r = h('div', 'row'); r.style.marginTop = '22px'; r.append(btn('Natrag', 'small', home)); r.append(h('h2', '', title)); return r; };
+
+function home() {
+  const v = h('div');
+  const hero = h('section', 'hero');
+  const left = h('div', '', `<h1>Funkcije se ne uče čitanjem. <mark>Rješavaju se.</mark></h1><p>${FX.G.length} vrsta zadataka s novim brojevima svaki put. Upiši, zaokruži, povuci točku po grafu i odmah vidiš je li točno.</p>`);
+  const acts = h('div', 'row');
+  acts.append(btn('Učim prvi put', 'yellow', learnMenu));
+  acts.append(btn('Kreni vježbati', 'primary', () => practice(adaptive(FX.G), 'Sve cjeline')));
+  if (S.wrong.length) acts.append(btn(`Popravi greške (${S.wrong.length})`, '', () => practice(S.wrong.map(find).filter(Boolean), 'Popravak grešaka', true)));
+  left.append(acts);
+  const art = h('canvas'); hero.append(left, art); v.append(hero);
+  later(() => heroAnim(art));
+
+  v.append(h('h2', 'sec', 'Cjeline'));
+  const list = h('div', 'topics');
+  for (const t of TOPICS) {
+    const s = T(t.id), b = btn('', 'topic', () => topicScreen(t));
+    b.innerHTML = `<span class="f">${t.f}</span><span><b>${t.name}</b><small>${t.sub}</small></span><span><div class="track"><i style="width:${s.m}%"></i></div><small>${s.m} % savladano</small></span>`;
+    list.append(b);
+  }
+  v.append(list, h('h2', 'sec', 'Načini igre'));
+  const modes = h('div', 'modes');
+  [['Učionica', 'Objašnjenja od nule s grafovima koje mičeš', learnMenu], ['Blitz 60', `Koliko stigneš u minuti? Rekord: ${S.blitz}`, blitz], ['Probni ispit', 'Zadaci za ocjenu od 1 do 5', examSetup], ['Laboratorij', 'Mijenjaj koeficijente i gledaj graf', lab], ['Formule', 'Sve na jednom mjestu', formulas], ['Značke', `Osvojeno ${S.badges.length} od ${BADGES.length}`, badges]]
+    .forEach(([a, b, fn]) => modes.append(btn(`<b>${a}</b><small>${b}</small>`, '', fn)));
+  v.append(modes);
+  v.append(h('p', '', `<br><small>Riješeno: ${S.total}, točno: ${S.right}${S.total ? ` (${Math.round(100 * S.right / S.total)} %)` : ''}. Najduži niz: ${S.best}. Napredak se sprema u ovom pregledniku.</small>`));
+  show(v);
+}
+
+function heroAnim(cv) {
+  if (!cv.clientWidth) return;
+  const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = W / 1.25; cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  let mx = 0, id;
+  const move = e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - .5; };
+  cv.onpointermove = move;
+  const frame = t => {
+    if (!cv.isConnected) return;
+    c.clearRect(0, 0, W, H);
+    const k = t / 1000, ink = css('--ink');
+    c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H * .62); c.lineTo(W, H * .62); c.moveTo(W / 2, 4); c.lineTo(W / 2, H - 4); c.stroke();
+    const a = 1.1 + Math.sin(k * .7) * .7 + mx;
+    [[css('--blue'), x => a * x * x - 1.2], [css('--red'), x => Math.sin(k * .5) * x + .3], [css('--green'), x => Math.pow(2, x + mx) - 1.5]].forEach(([col, f]) => {
+      c.strokeStyle = col; c.lineWidth = 4; c.beginPath();
+      for (let i = 0; i <= W; i += 3) { const x = (i - W / 2) / (W / 6), y = H * .62 - f(x) * H / 6; i ? c.lineTo(i, y) : c.moveTo(i, y); }
+      c.stroke();
+    });
+    const x = Math.sin(k) * 1.5, px = W / 2 + x * W / 6, py = H * .62 - (a * x * x - 1.2) * H / 6;
+    c.fillStyle = css('--mark'); c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.arc(px, py, 9, 0, 7); c.fill(); c.stroke();
+    if (!reduced) id = requestAnimationFrame(frame);
+  };
+  id = requestAnimationFrame(frame);
+}
+
+function topicScreen(t) {
+  const gens = FX.G.filter(g => g.topic === t.id);
+  const v = h('div'); v.append(backRow(t.name));
+  const p = h('div', 'panel');
+  p.append(h('p', 'q', 'Vježbaj cijelu cjelinu ili odaberi jednu vrstu zadatka.'));
+  p.append(btn('Sve iz cjeline', 'primary', () => practice(adaptive(gens), t.name)));
+  const list = h('div', 'modes'); list.style.marginTop = '24px';
+  [1, 2, 3].forEach(d => gens.filter(g => g.diff === d).forEach(g => list.append(btn(`<b>${g.name}</b><small>${['lakše', 'srednje', 'teže'][d - 1]}</small>`, '', () => practice([g], g.name)))));
+  p.append(list); v.append(p); show(v);
+}
+
+function practice(pool, title, repair) {
+  if (!pool.length) return home();
+  const next = chooser(pool);
+  const v = h('div'); v.append(backRow(title));
+  const host = h('div'); v.append(host); show(v);
+  let count = 0, session = 0;
+  const round = same_ => {
+    if (repair && !S.wrong.length) { host.innerHTML = ''; const p = h('div', 'panel center', '<h2>Sve greške su popravljene.</h2>'); p.append(btn('Na početnu', 'primary', home)); host.append(p); sfx.fanfare(); burst(innerWidth / 2, innerHeight / 2, 100); return; }
+    let gen = same_ && same_.make ? same_ : next();
+    if (repair && gen !== same_) { let guard = 0; while (!S.wrong.includes(gen.topic + '/' + gen.id) && guard++ < 200) gen = next(); }
+    const task = gen.make(); count++;
+    let answered = false, hinted = false, retried = false;
+    const p = h('div', 'panel in');
+    p.append(h('div', 'meta', `<span>${TOPICS.find(t => t.id === gen.topic).name} / ${gen.name}</span><span>Zadatak ${count}, ovaj krug ${session} točnih</span>`));
+    const view = taskView(task, () => submit());
+    const hintBox = h('div'), actions = h('div', 'row'), fb = h('div');
+    fb.setAttribute('aria-live', 'polite');
+    const go = btn('Provjeri', 'primary', () => submit());
+    const hint = btn('Pomoć', 'small', () => { hinted = true; hintBox.innerHTML = ''; hintBox.append(h('div', 'hintbox', task.hint)); hint.disabled = true; });
+    const skip = btn('Preskoči', 'small', () => { streak = 0; header(); sfx.whoosh(); round(); });
+    actions.append(go, hint, skip);
+    p.append(view.el, hintBox, actions, fb);
+    host.innerHTML = ''; host.append(p); setTimeout(() => view.focus(), 60);
+
+    function submit() {
+      if (answered) return;
+      if (!view.ready()) { toast(task.type === 'num' ? 'Upiši odgovor.' : task.type === 'match' ? 'Spoji sva četiri para.' : task.type === 'choice' ? 'Zaokruži jedan odgovor.' : 'Postavi točku na mreži.'); sfx.near(); return; }
+      const res = FX.check(task, view.value());
+      if (res.invalid) { fb.className = 'feedback'; fb.innerHTML = '<div class="verdict warn">Ne razumijem zapis.</div><p>Upiši broj, decimalni broj (2,5) ili razlomak (5/2).</p>'; sfx.near(); return; }
+      if (res.near && !retried) { retried = true; fb.className = 'feedback'; fb.innerHTML = `<div class="verdict warn">Blizu si. Provjeri zaokruživanje.</div><p>Imaš još jedan pokušaj.</p>`; sfx.near(); return; }
+      answered = true; view.reveal(res, true);
+      record(gen, res.ok, task, hinted);
+      go.remove(); hint.remove(); skip.remove();
+      fb.className = 'feedback';
+      if (res.ok) {
+        session++;
+        p.querySelector('.meta span:last-child').textContent = `Zadatak ${count}, ovaj krug ${session} točnih`;
+        const mult = 1 + Math.min(streak - 1, 10) * .15;
+        const pts = Math.round((8 + gen.diff * 4) * mult * (hinted || retried ? .5 : 1));
+        gain(pts); sfx.good(streak);
+        const r = p.getBoundingClientRect(); burst(r.left + r.width / 2, Math.min(innerHeight - 100, r.bottom - 90), 30 + Math.min(streak, 10) * 8);
+        floatText('+' + pts + ' XP', actions);
+        fb.append(h('div', 'verdict good', streak >= 10 ? `Nevjerojatno. ${streak} zaredom!` : streak >= 5 ? `U zoni si. ${streak} zaredom!` : FX.pick(['Točno!', 'Tako je!', 'Odlično!', 'Bravo!', 'Pogodak!'])));
+        if (streak && streak % 5 === 0) setTimeout(() => { sfx.fanfare(); burst(innerWidth / 2, innerHeight / 4, 90); }, 400);
+      } else {
+        sfx.bad(); p.classList.remove('in'); p.classList.add('shake');
+        fb.append(h('div', 'verdict bad', 'Nije točno.'), h('p', '', `Točan odgovor: <span class="m">${FX.solutionText(task)}</span>`));
+      }
+      const steps = h('ol', 'steps', task.steps.map(s => `<li>${s}</li>`).join(''));
+      const nextBtn = btn('Sljedeći zadatak', 'primary', () => round());
+      const row = h('div', 'row'); row.append(nextBtn);
+      if (res.ok) { steps.hidden = true; row.append(btn('Pokaži postupak', 'small', e => { steps.hidden = false; e.currentTarget.remove(); })); }
+      else row.append(btn('Sličan zadatak', 'small', () => round(gen)));
+      fb.append(steps);
+      if (task.after && !task.type.startsWith('graph')) { const cv = h('canvas', 'graph'); fb.append(cv); animateGraph(cv, task.after); }
+      fb.append(row);
+      nextBtn.focus({ preventScroll: true });
+      badgeCheck(); save(); header();
+      if (res.ok && S.right % 10 === 0) setTimeout(reward, 700);
+    }
+    keyHandler = e => { if (answered) return; if (e.key === 'Enter') { e.preventDefault(); submit(); } else if (e.target.tagName !== 'INPUT') view.key(e.key.toLowerCase()); };
+  };
+  round();
+}
+
+/* Nagrada svakih deset točnih: odaberi jednu od tri kuverte. */
+function reward() {
+  const back = h('div', 'modal'), box = h('div', 'panel', `<h2>Deset novih točnih!</h2><p>Odaberi karticu i uzmi bonus.</p>`);
+  const row = h('div', 'row'); row.style.justifyContent = 'center'; row.style.marginTop = '18px';
+  let open = false;
+  ['x', 'y', 'z'].forEach(l => {
+    const b = btn(`<span style="font:800 34px var(--mono)">${l}</span>`, 'yellow', () => {
+      if (open) return; open = true;
+      const bonus = FX.pick([20, 25, 30, 40, 50, 80]);
+      b.innerHTML = `<span style="font:800 22px var(--mono)">+${bonus}</span>`; gain(bonus); save(); header(); sfx.coin(); burst(innerWidth / 2, innerHeight / 2, 80);
+      setTimeout(() => back.remove(), 1300);
+    });
+    row.append(b);
+  });
+  box.append(row); back.append(box); document.body.append(back); sfx.fanfare(); row.firstChild.focus();
+}
+
+function blitz() {
+  const v = h('div'); v.append(backRow('Blitz 60'));
+  const p = h('div', 'panel center', '<h2>Brza pitanja, 60 sekundi</h2><p>Točan odgovor daje 2 sekunde više. Pogrešan uzima 4.</p>');
+  p.append(btn('Start', 'primary', run)); v.append(p); show(v);
+  function run() {
+    const next = chooser(FX.G.filter(g => g.quick));
+    let score = 0, end = performance.now() + 60000, over = false, lastSec = 60;
+    const w = h('div'); w.append(backRow('Blitz 60'));
+    const time = h('div', 'timer', '60'), sc = h('p', 'center', 'Točno: 0'), host = h('div');
+    w.append(time, sc, host); show(w);
+    const iv = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+      time.textContent = s; time.classList.toggle('low', s <= 10);
+      if (s < lastSec && s <= 10 && s > 0) sfx.tick();
+      lastSec = s; if (s <= 0) finish();
+    }, 100);
+    cleanup = () => { over = true; clearInterval(iv); };
+    const finish = () => {
+      over = true; clearInterval(iv); keyHandler = null;
+      const record_ = score > S.blitz; S.blitz = Math.max(S.blitz, score); badgeCheck(); save(); header();
+      const r = h('div', 'panel center in', `<div class="big">${score}</div><h2>${record_ ? 'Novi rekord!' : 'Vrijeme je isteklo'}</h2><p>Rekord: ${S.blitz}</p>`);
+      const row = h('div', 'row'); row.append(btn('Još jednom', 'primary', run), btn('Na početnu', '', home)); r.append(row);
+      host.innerHTML = ''; host.append(r); record_ ? (sfx.fanfare(), burst(innerWidth / 2, innerHeight / 3, 130)) : sfx.end();
+    };
+    const ask = () => {
+      if (over) return;
+      const gen = next(), task = gen.make(); let done = false;
+      const box = h('div', 'panel in'), view = taskView(task, () => submit()), fb = h('div'), go = btn('Potvrdi', 'primary', () => submit());
+      box.append(view.el, go, fb); host.innerHTML = ''; host.append(box); setTimeout(() => view.focus(), 30);
+      function submit() {
+        if (done || over || !view.ready()) return;
+        const res = FX.check(task, view.value());
+        if (res.invalid) { sfx.near(); return; }
+        done = true; view.reveal(res, true); record(gen, res.ok, task); go.disabled = true;
+        if (res.ok) { score++; end += 2000; gain(6 + Math.min(streak, 10)); sfx.good(streak); burst(innerWidth / 2, innerHeight / 2, 24); }
+        else { end -= 4000; sfx.bad(); box.classList.remove('in'); box.classList.add('shake'); fb.append(h('p', '', `<b>Točno je:</b> <span class="m">${FX.solutionText(task)}</span>`)); }
+        sc.textContent = 'Točno: ' + score; save(); header();
+        setTimeout(ask, res.ok ? 550 : 1700);
+      }
+      keyHandler = e => { if (done) return; if (e.key === 'Enter') { e.preventDefault(); submit(); } else if (e.target.tagName !== 'INPUT') view.key(e.key.toLowerCase()); };
+    };
+    ask();
+  }
+}
+
+function examSetup() {
+  const v = h('div'); v.append(backRow('Probni ispit'));
+  const p = h('div', 'panel', '<p class="q">Odaberi cjeline i broj zadataka. Rezultat i postupke vidiš na kraju.</p>');
+  const pickBox = h('div', 'pick'), boxes = TOPICS.map(t => { const l = h('label', '', ''), c = h('input'); c.type = 'checkbox'; c.checked = true; c.id = 't-' + t.id; c.value = t.id; l.append(c, ' ' + t.name); pickBox.append(l); return c; });
+  let count = 12;
+  const nums = h('div', 'tabs');
+  [8, 12, 20].forEach(k => { const b = btn(k + ' zadataka', 'small' + (k === count ? ' on' : ''), () => { count = k; [...nums.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }); nums.append(b); });
+  const start = btn('Počni ispit', 'primary', () => {
+    const ids = boxes.filter(c => c.checked).map(c => c.value);
+    if (!ids.length) return toast('Odaberi barem jednu cjelinu.');
+    exam(ids, count);
+  });
+  start.style.marginTop = '24px';
+  p.append(pickBox, nums, start); v.append(p); show(v);
+}
+
+function exam(ids, count) {
+  const nexts = ids.map(id => chooser(FX.G.filter(g => g.topic === id)));
+  const order = FX.shuffle(ids.map((_, i) => i)), list = [];
+  for (let i = 0; i < count; i++) { const gen = nexts[order[i % order.length]](); list.push({ gen, task: gen.make() }); }
+  list.sort((a, b) => a.gen.diff - b.gen.diff);
+  const v = h('div'); v.append(backRow('Probni ispit'));
+  const host = h('div'); v.append(host); show(v);
+  let i = 0; const started = Date.now();
+  const step = () => {
+    const item = list[i]; let done = false;
+    const p = h('div', 'panel in');
+    p.append(h('div', 'meta', `<span>Zadatak ${i + 1} od ${count}</span>`), h('div', 'track', `<i style="width:${100 * i / count}%"></i>`), h('p', '', '&nbsp;'));
+    const view = taskView(item.task, () => submit(false));
+    const row = h('div', 'row');
+    row.append(btn(i === count - 1 ? 'Predaj ispit' : 'Spremi i dalje', 'primary', () => submit(false)), btn('Ne znam', 'small', () => submit(true)));
+    p.append(view.el, row); host.innerHTML = ''; host.append(p); setTimeout(() => view.focus(), 60);
+    function submit(blank) {
+      if (done) return;
+      let res = { ok: false };
+      if (!blank) {
+        if (!view.ready()) return toast('Odgovori ili odaberi "Ne znam".');
+        res = FX.check(item.task, view.value());
+        if (res.invalid) return toast('Provjeri zapis broja.');
+      }
+      done = true; item.ok = res.ok; sfx.whoosh();
+      record(item.gen, res.ok, item.task); streak = 0; save();
+      ++i < count ? step() : result();
+    }
+    keyHandler = e => { if (e.key === 'Enter' && !done) { e.preventDefault(); submit(false); } else if (e.target.tagName !== 'INPUT') view.key(e.key.toLowerCase()); };
+  };
+  const result = () => {
+    keyHandler = null;
+    const ok = list.filter(x => x.ok).length, pct = Math.round(100 * ok / count);
+    const grade = pct >= 89 ? 5 : pct >= 76 ? 4 : pct >= 63 ? 3 : pct >= 50 ? 2 : 1;
+    const word = ['nedovoljan', 'dovoljan', 'dobar', 'vrlo dobar', 'odličan'][grade - 1];
+    S.exam = Math.max(S.exam, grade); gain(ok * 12); badgeCheck(); save(); header();
+    const min = Math.floor((Date.now() - started) / 60000), sec = Math.round((Date.now() - started) / 1000) % 60;
+    const p = h('div', 'panel center in', `<div class="big">${grade}</div><h2>${word}</h2><p>${ok} od ${count} točno (${pct} %). Vrijeme: ${min} min ${sec} s.</p><p><small>Pragovi: 50 % dovoljan, 63 % dobar, 76 % vrlo dobar, 89 % odličan.</small></p>`);
+    const row = h('div', 'row'); row.append(btn('Novi ispit', 'primary', examSetup), btn('Na početnu', '', home)); p.append(row);
+    const rev = h('div', 'panel', '<h2>Pregled</h2>');
+    list.forEach((x, k) => {
+      const d = h('div', 'review', `<div class="verdict ${x.ok ? 'good' : 'bad'}" style="font-size:18px">${k + 1}. ${x.ok ? 'točno' : 'netočno'}</div><div class="q">${x.task.q}</div>`);
+      if (x.task.graph) d.append(graphCanvas(x.task.graph));
+      if (x.task.type === 'choice' && x.task.options[0].graph) d.append(graphCanvas(x.task.options[x.task.correct].graph));
+      if (x.task.type === 'match') x.task.right.forEach((spec, j) => { d.append(h('p', '', `graf ${j + 1}`), graphCanvas(spec)); });
+      d.append(h('p', '', `Rješenje: <span class="m">${FX.solutionText(x.task)}</span>`), h('ol', 'steps', x.task.steps.map(s => `<li>${s}</li>`).join('')));
+      rev.append(d);
+    });
+    host.innerHTML = ''; host.append(p, rev); window.scrollTo(0, 0);
+    if (grade >= 4) { sfx.fanfare(); burst(innerWidth / 2, innerHeight / 3, 160); } else sfx.end();
+  };
+  step();
+}
+
+function lab() {
+  const v = h('div'); v.append(backRow('Laboratorij'));
+  const tabs = h('div', 'tabs'), host = h('div'); v.append(tabs, host); show(v);
+  const n = FX.n;
+  const KINDS = [
+    { name: 'Linearna', params: [['a', -5, 5, .5, 1], ['b', -8, 8, 1, 1]], make: p => ({ t: 'lin', m: p.a, b: p.b }),
+      text: p => [`f(x) = ${FX.lin(p.a, p.b)}`, p.a ? `Nultočka: x = ${n(Math.round(-p.b / p.a * 100) / 100)}${Math.abs(-p.b / p.a * 100 - Math.round(-p.b / p.a * 100)) > 1e-9 ? ' (približno)' : ''}` : p.b ? 'Nema nultočke' : 'Svaki x je nultočka', `Sjecište s osi y: (0, ${n(p.b)})`, p.a > 0 ? 'Rastuća' : p.a < 0 ? 'Padajuća' : 'Konstantna'],
+      pts: p => (p.a ? [{ x: -p.b / p.a, y: 0 }] : []).concat({ x: 0, y: p.b }) },
+    { name: 'Kvadratna', params: [['a', -3, 3, .5, 1], ['b', -8, 8, 1, -2], ['c', -8, 8, 1, -3]], make: p => ({ t: 'quad', a: p.a, b: p.b, c: p.c }),
+      text: p => {
+        if (!p.a) return [`f(x) = ${FX.lin(p.b, p.c)}`, 'Za a = 0 funkcija nije kvadratna.'];
+        const D = p.b * p.b - 4 * p.a * p.c, x0 = -p.b / (2 * p.a), y0 = p.c - p.b * p.b / (4 * p.a), r = v => n(Math.round(v * 100) / 100);
+        const z = D < 0 ? 'Nema realnih nultočaka' : D === 0 ? `Dvostruka nultočka: ${r(x0)}` : `Nultočke (približno): ${r((-p.b - Math.sqrt(D)) / (2 * p.a))} i ${r((-p.b + Math.sqrt(D)) / (2 * p.a))}`;
+        return [`f(x) = ${FX.quad(p.a, p.b, p.c)}`, `D = ${n(D)}`, z, `Tjeme (približno): (${r(x0)}, ${r(y0)})`, p.a > 0 ? 'Otvor prema gore, tjeme je minimum' : 'Otvor prema dolje, tjeme je maksimum'];
+      },
+      pts: p => { if (!p.a) return []; const D = p.b * p.b - 4 * p.a * p.c, x0 = -p.b / (2 * p.a); const o = [{ x: x0, y: p.c - p.b * p.b / (4 * p.a) }]; if (D > 0) o.push({ x: (-p.b - Math.sqrt(D)) / (2 * p.a), y: 0 }, { x: (-p.b + Math.sqrt(D)) / (2 * p.a), y: 0 }); return o; } },
+    { name: 'Eksponencijalna', params: [['a', .1, 4, .1, 2]], make: p => ({ t: 'exp', base: p.a }),
+      text: p => [`f(x) = ${n(p.a)}ˣ`, p.a === 1 ? 'Za a = 1 dobije se konstanta, to nije eksponencijalna funkcija.' : p.a > 1 ? 'Rastuća' : 'Padajuća', 'Prolazi točkom (0, 1)', 'Uvijek pozitivna, nema nultočke'], pts: () => [{ x: 0, y: 1 }] },
+    { name: 'Logaritamska', params: [['a', .1, 4, .1, 2]], make: p => p.a === 1 ? null : ({ t: 'log', base: p.a }),
+      text: p => p.a === 1 ? ['Baza logaritma ne smije biti 1.'] : [`f(x) = log s bazom ${n(p.a)} od x`, p.a > 1 ? 'Rastuća' : 'Padajuća', 'Domena: x > 0', 'Nultočka: x = 1'], pts: p => p.a === 1 ? [] : [{ x: 1, y: 0 }] }
+  ];
+  const open = (k, i) => {
+    [...tabs.children].forEach((x, j) => x.classList.toggle('on', i === j));
+    const vals = {}; const p = h('div', 'panel lab'), cv = h('canvas', 'graph'), side = h('div'), info = h('div', 'props');
+    const spec = () => { const c = k.make(vals); return { range: 10, curves: c ? [c] : [], points: k.pts(vals) }; };
+    const update = () => { drawGraph(cv, spec()); info.innerHTML = k.text(vals).join('<br>'); };
+    k.params.forEach(([name, min, max, stp, def]) => {
+      vals[name] = def;
+      const lab_ = h('label', '', `${name} = <b>${n(def)}</b>`), r = h('input'); r.type = 'range'; r.id = 'lab-' + name; r.min = min; r.max = max; r.step = stp; r.value = def;
+      r.oninput = () => { vals[name] = Math.round(+r.value * 10) / 10; lab_.querySelector('b').textContent = n(vals[name]); sfx.slide(vals[name]); update(); };
+      lab_.append(r); side.append(lab_);
+    });
+    side.append(info); p.append(cv, side); host.innerHTML = ''; host.append(p); update();
+  };
+  KINDS.forEach((k, i) => tabs.append(btn(k.name, 'small', () => open(k, i))));
+  open(KINDS[0], 0);
+}
+
+function formulas() {
+  const v = h('div'); v.append(backRow('Formule'));
+  const F = [
+    ['Pojam funkcije', ['Svakom x iz domene pripada točno jedan y', 'Nazivnik ≠ 0', 'Pod parnim korijenom ≥ 0', 'Parna: f(−x) = f(x)', 'Neparna: f(−x) = −f(x)', '(f ∘ g)(x) = f(g(x))']],
+    ['Linearna', ['f(x) = ax + b', 'Nultočka: x = −b / a', 'a = (y₂ − y₁) / (x₂ − x₁)', 'y − y₁ = a(x − x₁)', 'Paralelni: a₁ = a₂', 'Okomiti: a₁ · a₂ = −1']],
+    ['Kvadratna', ['f(x) = ax² + bx + c, a ≠ 0', 'D = b² − 4ac', 'x₁,₂ = (−b ± √D) / 2a', 'Tjeme: x₀ = −b/2a, y₀ = −D/4a', 'x₁ + x₂ = −b/a', 'x₁ · x₂ = c/a', 'f(x) = a(x − x₁)(x − x₂)', 'f(x) = a(x − x₀)² + y₀']],
+    ['Eksponencijalna', ['f(x) = aˣ, a > 0, a ≠ 1', 'a⁰ = 1,  a⁻ⁿ = 1/aⁿ', 'aᵐ · aⁿ = aᵐ⁺ⁿ', 'aᵐ : aⁿ = aᵐ⁻ⁿ', '(aᵐ)ⁿ = aᵐⁿ', 'a > 1 raste, 0 < a < 1 pada', 'N(t) = N₀(1 ± p/100)ᵗ']],
+    ['Logaritamska', ['logₐx = y  znači  aʸ = x', 'Domena: x > 0', 'logₐ1 = 0,  logₐa = 1', 'logₐ(xy) = logₐx + logₐy', 'logₐ(x/y) = logₐx − logₐy', 'logₐxⁿ = n · logₐx', 'logₐx = log x / log a']],
+    ['Zaokruživanje', ['Gledaj prvu odbačenu znamenku', '0 do 4: ostaje isto', '5 do 9: povećaj za 1', '2,345 na dvije decimale je 2,35', 'Zaokružuj tek na kraju računa']]
+  ];
+  const g = h('div', 'formulas');
+  F.forEach(([t, l]) => g.append(h('div', 'panel', `<h3>${t}</h3><ul>${l.map(x => `<li>${x.replace(/</g, '&lt;')}</li>`).join('')}</ul>`)));
+  v.append(g); show(v);
+}
+
+function badges() {
+  const v = h('div'); v.append(backRow('Značke'));
+  const g = h('div', 'badges');
+  BADGES.forEach(([id, name, desc]) => g.append(h('div', 'badge' + (S.badges.includes(id) ? ' got' : ''), `<b>${name}</b><span>${desc}</span><br><small>${S.badges.includes(id) ? 'osvojeno' : 'zaključano'}</small>`)));
+  const reset = btn('Obriši napredak', 'small', () => {
+    if (reset.dataset.sure) { const keep = { sound: S.sound, theme: S.theme }; S = Object.assign(fresh(), keep); streak = 0; save(); home(); toast('Napredak je obrisan.'); }
+    else { reset.dataset.sure = 1; reset.textContent = 'Klikni još jednom za brisanje'; }
+  });
+  reset.style.marginTop = '30px'; v.append(g, reset); show(v);
+}
+
+/* ---------- učionica ---------- */
+/* Crveni broj: povlači se lijevo/desno, mijenja se strelicama ili tipkama − i +. */
+function knob(name, param, values, onChange) {
+  const wrap = h('span', 'knob'), num = h('span', 'val');
+  const idx = () => param.vals.indexOf(values[name]);
+  const paint = () => {
+    const v = values[name];
+    num.textContent = v < 0 ? `(${FX.n(v)})` : FX.n(v);
+    num.setAttribute('aria-valuenow', v); num.setAttribute('aria-valuetext', FX.n(v));
+  };
+  const set = i => {
+    i = Math.max(0, Math.min(param.vals.length - 1, i));
+    if (i === idx()) return;
+    values[name] = param.vals[i]; sfx.slide(Math.max(-8, Math.min(12, values[name]))); onChange();
+  };
+  num.tabIndex = 0; num.setAttribute('role', 'slider'); num.setAttribute('aria-label', 'Broj ' + name);
+  let startX = null, startI = 0;
+  num.onpointerdown = e => { e.preventDefault(); startX = e.clientX; startI = idx(); num.setPointerCapture(e.pointerId); num.classList.add('drag'); num.focus({ preventScroll: true }); };
+  num.onpointermove = e => { if (startX != null) set(startI + Math.round((e.clientX - startX) / 16)); };
+  num.onpointerup = num.onpointercancel = () => { startX = null; num.classList.remove('drag'); };
+  num.onkeydown = e => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); set(idx() + d); }
+  };
+  const step = (text, d) => { const b = h('button', 'pm', text); b.type = 'button'; b.setAttribute('aria-label', (d > 0 ? 'Povećaj ' : 'Smanji ') + name); b.onclick = () => set(idx() + d); return b; };
+  wrap.append(step('−', -1), num, step('+', 1));
+  return { el: wrap, paint };
+}
+
+function learnMenu() {
+  const v = h('div'); v.append(backRow('Učionica'));
+  v.append(h('p', '', '<br>Za one koji ovo uče prvi put. Kreni redom: svaka lekcija ima kratko objašnjenje i crveni broj koji povlačiš.'));
+  const list = h('div', 'topics'); list.style.marginTop = '18px';
+  LESSONS.forEach((l, i) => {
+    const at = S.learn[l.id] || 0, pct = Math.round(100 * at / l.steps.length);
+    const b = btn('', 'topic', () => lesson(l, at >= l.steps.length ? 0 : at));
+    b.innerHTML = `<span class="f">${i + 1}. lekcija</span><span><b>${l.name}</b><small>${l.about}</small></span><span><div class="track"><i style="width:${pct}%"></i></div><small>${pct === 100 ? 'pročitano' : pct + ' %'}</small></span>`;
+    list.append(b);
+  });
+  v.append(list); show(v);
+}
+
+function lesson(l, at) {
+  const st = l.steps[at], v = h('div'); v.append(backRow(l.name));
+  v.firstChild.firstChild.onclick = learnMenu;
+  const dots = h('div', 'dots');
+  l.steps.forEach((s, i) => { const d = h('button', i === at ? 'on' : i < at ? 'seen' : ''); d.type = 'button'; d.setAttribute('aria-label', `${i + 1}. korak: ${s.title}`); d.onclick = () => lesson(l, i); dots.append(d); });
+  const p = h('div', 'panel in'); p.append(dots, h('h3', 'ltitle', st.title), h('div', 'ltext', st.text));
+
+  const values = {}; Object.entries(st.params).forEach(([k, par]) => values[k] = par.def);
+  const demo = h('div', st.spec ? 'demo' : 'demo solo'), side = h('div'), formula = h('div', 'formula'), live = h('div', 'live');
+  live.setAttribute('aria-live', 'polite');
+  const knobs = []; let cv = null;
+  const update = () => {
+    knobs.forEach(k => k.paint()); live.innerHTML = st.live(values);
+    if (cv) drawGraph(cv, Object.assign({ range: st.range }, st.spec(values)));
+  };
+  st.formula.split(/(\{\w+\})/).forEach(part => {
+    const m = part.match(/^\{(\w+)\}$/);
+    if (!m) return formula.append(h('span', '', part));
+    // isti broj na više mjesta: prvi se povlači, ostali ga prate
+    if (knobs.some(k => k.name === m[1])) { const copy = h('span', 'echo'); knobs.push({ name: null, paint: () => copy.textContent = values[m[1]] < 0 ? `(${FX.n(values[m[1]])})` : FX.n(values[m[1]]) }); return formula.append(copy); }
+    const k = knob(m[1], st.params[m[1]], values, update); k.name = m[1]; knobs.push(k); formula.append(k.el);
+  });
+  side.append(formula, h('p', 'tip', 'Povuci crveni broj lijevo ili desno.'), live);
+  if (st.spec) { cv = h('canvas', 'graph'); demo.append(cv); }
+  demo.append(side); p.append(demo);
+
+  if (st.check) {
+    const box = h('div', 'check', `<b>Kratka provjera</b><p>${st.check.q}</p>`), row = h('div', 'row'), why = h('p');
+    st.check.options.forEach((o, i) => {
+      const b = btn(o, 'small', () => {
+        if (i === st.check.correct) {
+          [...row.children].forEach(x => x.classList.remove('wrong')); b.classList.add('right');
+          why.innerHTML = `<b>Točno.</b> ${st.check.why}`; sfx.good(2);
+          const key = l.id + at;
+          if (!S.checks.includes(key)) { S.checks.push(key); gain(5); floatText('+5 XP', b); const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 30); save(); header(); }
+        } else { b.classList.add('wrong'); why.textContent = 'Nije to. Pročitaj još jednom objašnjenje i probaj opet.'; sfx.bad(); }
+      });
+      row.append(b);
+    });
+    box.append(row, why); p.append(box);
+  }
+
+  const nav = h('div', 'row lnav');
+  const prev = btn('Prethodno', '', () => lesson(l, at - 1)); prev.disabled = at === 0;
+  const last = at === l.steps.length - 1;
+  const next = btn(last ? 'Završi i vježbaj' : 'Dalje', 'primary', () => {
+    const before = S.learn[l.id] || 0; S.learn[l.id] = Math.max(before, at + 1); save();
+    if (!last) return lesson(l, at + 1);
+    if (before < l.steps.length) { gain(20); toast('Lekcija pročitana: +20 XP'); }
+    save(); sfx.fanfare(); burst(innerWidth / 2, innerHeight / 3, 100);
+    practice(adaptive(FX.G.filter(g => g.topic === l.topic)), TOPICS.find(t => t.id === l.topic).name);
+  });
+  nav.append(prev, next, h('span', 'tip', `${at + 1} / ${l.steps.length}`)); p.append(nav);
+  v.append(p); show(v); update(); later(update);
+}
+
+/* ---------- opće ---------- */
+const applyTheme = () => { if (S.theme) document.documentElement.dataset.theme = S.theme; };
+$('#snd').onclick = () => { S.sound = !S.sound; save(); header(); if (S.sound) sfx.coin(); };
+$('#theme').onclick = () => {
+  const dark = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  S.theme = dark ? 'light' : 'dark'; applyTheme(); save();
+  $('#app').querySelector('.hero') ? home() : toast('Grafovi se osvježe na sljedećem zadatku.');
+};
+$('#logo').onclick = home;
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.modal') || e.repeat || e.metaKey || e.ctrlKey) return;
+  // Ostale tipke same obrade Enter; već zaokruženi odgovor Enter predaje.
+  if (e.key === 'Enter' && e.target.tagName === 'BUTTON' && !(e.target.matches('.opt.sel:not(.good):not(.bad)'))) return;
+  if (keyHandler) keyHandler(e);
+});
+applyTheme(); home();
+})();
+</script>
+</body>
+</html>
